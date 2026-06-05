@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rincón Andino - Delivery y Reservas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ra-primary: #D65A31;
+      --ra-primary-light: #FF9F5A;
+      --ra-primary-dark: #8F2F12;
+      --ra-accent: #FFBE3D;
+      --ra-cream: #FFF7EC;
+      --ra-cream-2: #FFE9D3;
+      --ra-dark: #24130B;
+      --ra-brown: #5A2E1B;
+      --ra-green: #2F8F46;
+      --ra-green-light: #6BCB77;
+      --ra-red: #B8321F;
+      --ra-blue: #B8572C;
+      --ra-surface: #FFFFFF;
+      --ra-muted: #8A6755;
+      --ra-shadow: 0 8px 24px rgba(86, 42, 17, 0.10);
+      --ra-shadow-lg: 0 18px 48px rgba(86, 42, 17, 0.22);
+      --ra-radius: 20px;
+      --ra-radius-sm: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #e8d5c4; font-family: 'Nunito', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    #app { font-family: 'Nunito', sans-serif; background: var(--ra-cream); min-height: 700px; width: 100%; max-width: 390px; margin: 0 auto; border-radius: 28px; overflow: hidden; box-shadow: 0 16px 60px rgba(0,0,0,0.28); position: relative; }
+    .screen { display: none; flex-direction: column; min-height: 700px; background: var(--ra-cream); }
+    .screen.active { display: flex; }
+
+    /* Header */
+    .header { background: var(--ra-primary); padding: 18px 18px 16px; color: white; position: relative; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    .brand-name { font-size: 17px; font-weight: 800; color: white; }
+    .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+    .back-btn:hover { background: rgba(255,255,255,0.35); }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, var(--ra-primary) 0%, #C45E20 60%, #8B3A0F 110%); padding: 24px 22px 32px; color: white; }
+    .hero-title { font-size: 24px; font-weight: 900; line-height: 1.2; margin-bottom: 6px; }
+    .hero-sub { font-size: 13px; color: rgba(255,255,255,0.82); margin-bottom: 20px; }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hero-btn { border: none; border-radius: var(--ra-radius-sm); padding: 16px 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s, box-shadow .15s; font-family: 'Nunito', sans-serif; }
+    .hero-btn:active { transform: scale(0.96); }
+    .hero-btn .btn-icon { font-size: 24px; }
+    .hero-btn-primary { background: white; color: var(--ra-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+    .hero-btn-secondary { background: rgba(255,255,255,0.18); color: white; border: 1.5px solid rgba(255,255,255,0.4); }
+
+    /* Content */
+    .content { flex: 1; padding: 20px; overflow-y: auto; }
+
+    /* Section */
+    .section-title { font-size: 19px; color: var(--ra-dark); margin-bottom: 4px; font-weight: 800; }
+    .section-sub { font-size: 12px; color: var(--ra-muted); margin-bottom: 16px; }
+
+    /* Steps */
+    .steps-bar { display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: #E8D5C4; color: var(--ra-muted); }
+    .step-dot.active { background: var(--ra-primary); color: white; }
+    .step-dot.done { background: var(--ra-green); color: white; }
+    .step-line { flex: 1; height: 2px; background: #E8D5C4; max-width: 36px; }
+    .step-line.done { background: var(--ra-green); }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--ra-dark); margin-bottom: 5px; display: block; letter-spacing: .3px; }
+    .form-input { width: 100%; padding: 12px 14px; border: 1.5px solid #E0C9B4; border-radius: var(--ra-radius-sm); font-size: 14px; background: white; color: var(--ra-dark); outline: none; font-family: 'Nunito', sans-serif; transition: border-color .2s; }
+    .form-input:focus { border-color: var(--ra-primary); box-shadow: 0 0 0 3px rgba(224,123,57,0.12); }
+
+    /* TOAST / VALIDATION OVERLAY */
+    .validation-overlay { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 390px; max-width: 100vw; z-index: 9999; pointer-events: none; }
+    .toast { background: #2C1A0E; color: white; border-radius: 14px; padding: 14px 18px; margin: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.35); display: flex; align-items: flex-start; gap: 12px; pointer-events: all; transform: translateY(-120%); transition: transform .35s cubic-bezier(.34,1.56,.64,1); opacity: 0; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+    .toast-content { flex: 1; }
+    .toast-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; color: var(--ra-accent); }
+    .toast-msg { font-size: 12px; color: rgba(255,255,255,0.82); line-height: 1.4; }
+    .toast-fields { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .toast-field-chip { background: rgba(255,196,12,0.18); border: 1px solid rgba(255,196,12,0.4); color: var(--ra-accent); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+
+    /* Mesas */
+    .mesa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .mesa-card { border: 2px solid #E0C9B4; border-radius: var(--ra-radius-sm); padding: 10px 6px; text-align: center; cursor: pointer; background: white; transition: all .15s; }
+    .mesa-card:active { transform: scale(0.96); }
+    .mesa-card.selected { border-color: var(--ra-primary); background: #FFF0E6; }
+    .mesa-card.ocupada { opacity: 0.4; cursor: not-allowed; }
+    .mesa-icon { font-size: 20px; margin-bottom: 3px; }
+    .mesa-num { font-size: 12px; font-weight: 800; color: var(--ra-dark); }
+    .mesa-cap { font-size: 10px; color: var(--ra-muted); }
+    .mesa-status { font-size: 9px; margin-top: 2px; font-weight: 700; }
+    .mesa-status.libre { color: var(--ra-green); }
+    .mesa-status.ocupada { color: var(--ra-red); }
+
+    /* Buttons */
+    .btn-main { width: 100%; background: var(--ra-primary); color: white; border: none; border-radius: var(--ra-radius); padding: 15px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Nunito', sans-serif; transition: background .2s, transform .15s; }
+    .btn-main:hover { background: #C45E20; }
+    .btn-main:active { transform: scale(0.98); }
+    .btn-outline { width: 100%; background: white; color: var(--ra-primary); border: 2px solid var(--ra-primary); border-radius: var(--ra-radius); padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; font-family: 'Nunito', sans-serif; }
+
+    /* Chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .chip { padding: 7px 13px; border-radius: 20px; border: 1.5px solid #E0C9B4; font-size: 12px; font-weight: 700; background: white; color: var(--ra-dark); cursor: pointer; font-family: 'Nunito', sans-serif; transition: all .15s; }
+    .chip.selected { background: var(--ra-primary); color: white; border-color: var(--ra-primary); }
+
+    /* Confirm card */
+    .confirm-card { background: white; border-radius: var(--ra-radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--ra-shadow); }
+    .confirm-icon { width: 56px; height: 56px; border-radius: 50%; background: #FFF3E0; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 12px; }
+    .confirm-title { font-size: 18px; color: var(--ra-dark); text-align: center; margin-bottom: 4px; font-weight: 800; }
+    .confirm-sub { font-size: 12px; color: var(--ra-muted); text-align: center; margin-bottom: 16px; }
+    .confirm-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #F0E6DC; }
+    .confirm-row:last-child { border-bottom: none; }
+    .confirm-label { font-size: 12px; color: var(--ra-muted); }
+    .confirm-value { font-size: 13px; font-weight: 800; color: var(--ra-dark); }
+
+    /* Menu */
+    .menu-item { background: white; border-radius: var(--ra-radius-sm); padding: 13px; display: flex; align-items: center; gap: 11px; margin-bottom: 9px; box-shadow: var(--ra-shadow); }
+    .menu-emoji { font-size: 30px; min-width: 42px; text-align: center; }
+    .menu-info { flex: 1; }
+    .menu-name { font-size: 13px; font-weight: 800; color: var(--ra-dark); }
+    .menu-desc { font-size: 11px; color: var(--ra-muted); margin: 2px 0 5px; }
+    .menu-price { font-size: 14px; font-weight: 800; color: var(--ra-primary); }
+    .qty-ctrl { display: flex; align-items: center; gap: 7px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: none; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'Nunito', sans-serif; }
+    .qty-btn.minus { background: #F0E6DC; color: var(--ra-primary); }
+    .qty-btn.plus { background: var(--ra-primary); color: white; }
+    .qty-num { font-size: 14px; font-weight: 800; color: var(--ra-dark); min-width: 16px; text-align: center; }
+
+    /* Cart bar */
+    .cart-bar { background: var(--ra-primary); margin: 0 -20px -20px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .cart-info { color: white; }
+    .cart-count { font-size: 12px; opacity: 0.85; }
+    .cart-total { font-size: 17px; font-weight: 800; }
+    .cart-btn { background: var(--ra-accent); color: var(--ra-dark); border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: 'Nunito', sans-serif; }
+
+    /* Bottom nav */
+    .bottom-nav { background: white; border-top: 1px solid #EEE; display: flex; }
+    .nav-item { flex: 1; padding: 11px 6px 9px; text-align: center; cursor: pointer; border: none; background: none; font-family: 'Nunito', sans-serif; }
+    .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+    .nav-label { font-size: 10px; font-weight: 700; color: var(--ra-muted); }
+    .nav-item.active .nav-label { color: var(--ra-primary); }
+    .nav-indicator { width: 18px; height: 3px; background: var(--ra-primary); border-radius: 2px; margin: 3px auto 0; display: none; }
+    .nav-item.active .nav-indicator { display: block; }
+
+    /* Tracking */
+    .tracking-card { background: white; border-radius: var(--ra-radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--ra-shadow); }
+    .tracking-status { font-size: 16px; font-weight: 800; color: var(--ra-primary); margin-bottom: 3px; }
+    .tracking-time { font-size: 12px; color: var(--ra-muted); }
+    .tracking-timeline { display: flex; justify-content: space-between; position: relative; padding: 0 8px; margin-top: 16px; }
+    .tracking-timeline::before { content: ''; position: absolute; top: 14px; left: 36px; right: 36px; height: 3px; background: #E0C9B4; }
+    .tracking-step { display: flex; flex-direction: column; align-items: center; z-index: 1; }
+    .tracking-step-icon { width: 30px; height: 30px; border-radius: 50%; background: #E0C9B4; display: flex; align-items: center; justify-content: center; font-size: 13px; margin-bottom: 5px; }
+    .tracking-step.active .tracking-step-icon { background: var(--ra-primary); }
+    .tracking-step.done .tracking-step-icon { background: var(--ra-green); }
+    .tracking-step-label { font-size: 10px; font-weight: 700; color: var(--ra-muted); text-align: center; }
+    .tracking-step.active .tracking-step-label { color: var(--ra-primary); }
+    .tracking-step.done .tracking-step-label { color: var(--ra-green); }
+    .map-container { background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border-radius: var(--ra-radius); height: 160px; margin-bottom: 14px; position: relative; overflow: hidden; }
+    .map-marker { position: absolute; font-size: 26px; }
+    .map-marker.restaurant { top: 18%; left: 18%; }
+    .map-marker.customer { bottom: 18%; right: 18%; }
+    .map-marker.driver { top: 42%; left: 48%; transform: translate(-50%,-50%); }
+    .map-label { position: absolute; font-size: 9px; font-weight: 700; background: white; padding: 2px 5px; border-radius: 4px; box-shadow: var(--ra-shadow); }
+    .map-label.restaurant { top: 10%; left: 10%; }
+    .map-label.customer { bottom: 10%; right: 10%; }
+    .map-distance { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--ra-dark); box-shadow: var(--ra-shadow); }
+    .driver-card { background: white; border-radius: var(--ra-radius); padding: 14px; margin-bottom: 14px; box-shadow: var(--ra-shadow); display: flex; align-items: center; gap: 11px; }
+    .driver-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--ra-primary); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .driver-info { flex: 1; }
+    .driver-name { font-size: 14px; font-weight: 800; color: var(--ra-dark); }
+    .driver-vehicle { font-size: 11px; color: var(--ra-muted); }
+    .driver-rating { font-size: 11px; color: var(--ra-accent); font-weight: 700; }
+    .driver-actions { display: flex; gap: 7px; }
+    .driver-action-btn { width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 16px; cursor: pointer; }
+    .driver-action-btn.call { background: var(--ra-green); color: white; }
+    .driver-action-btn.msg { background: var(--ra-primary); color: white; }
+    .chat-container { background: white; border-radius: var(--ra-radius); height: 190px; margin-bottom: 14px; display: flex; flex-direction: column; box-shadow: var(--ra-shadow); }
+    .chat-messages { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; }
+    .chat-bubble { max-width: 80%; padding: 9px 13px; border-radius: 16px; font-size: 12px; margin-bottom: 7px; font-weight: 600; }
+    .chat-bubble.driver { background: #F0E6DC; color: var(--ra-dark); border-bottom-left-radius: 4px; }
+    .chat-bubble.user { background: var(--ra-primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-input-area { display: flex; gap: 7px; padding: 10px; border-top: 1px solid #E0C9B4; }
+    .chat-input { flex: 1; padding: 9px 13px; border: 1.5px solid #E0C9B4; border-radius: 20px; font-size: 12px; outline: none; font-family: 'Nunito', sans-serif; }
+    .chat-send { background: var(--ra-primary); color: white; border: none; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 14px; }
+
+    /* Pago */
+    .pago-card { background: white; border-radius: var(--ra-radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--ra-shadow); border: 2px solid var(--ra-primary); }
+    .pago-title { font-size: 15px; font-weight: 800; color: var(--ra-dark); margin-bottom: 12px; text-align: center; }
+    .pago-opcion { display: flex; align-items: center; gap: 11px; padding: 11px; border: 1.5px solid #E0C9B4; border-radius: var(--ra-radius-sm); margin-bottom: 8px; cursor: pointer; transition: all .15s; }
+    .pago-opcion.selected { border-color: var(--ra-primary); background: #FFF0E6; }
+    .pago-opcion-icon { font-size: 22px; }
+    .pago-opcion-info { flex: 1; }
+    .pago-opcion-nombre { font-size: 13px; font-weight: 800; color: var(--ra-dark); }
+    .pago-opcion-desc { font-size: 10px; color: var(--ra-muted); }
+    .pago-total { background: var(--ra-cream); border-radius: var(--ra-radius-sm); padding: 14px; text-align: center; margin: 14px 0; }
+    .pago-total-label { font-size: 11px; color: var(--ra-muted); }
+    .pago-total-amount { font-size: 26px; font-weight: 900; color: var(--ra-primary); }
+    .pago-nota { font-size: 10px; color: var(--ra-muted); text-align: center; margin-top: 6px; }
+
+    /* Role selector */
+    .role-selector { display: flex; gap: 10px; margin-bottom: 18px; }
+    .role-btn { flex: 1; padding: 12px 8px; border-radius: var(--ra-radius-sm); border: 2px solid #E0C9B4; background: white; cursor: pointer; text-align: center; transition: all .15s; font-family: 'Nunito', sans-serif; }
+    .role-btn.selected { border-color: var(--ra-primary); background: #FFF0E6; }
+    .role-btn-icon { font-size: 26px; display: block; margin-bottom: 4px; }
+    .role-btn-label { font-size: 11px; font-weight: 800; color: var(--ra-dark); }
+    .role-badge { background: var(--ra-accent); color: var(--ra-dark); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 10px; }
+
+    /* Admin */
+    .admin-stat-card { background: white; border-radius: var(--ra-radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--ra-shadow); display: flex; align-items: center; gap: 11px; }
+    .admin-stat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .admin-stat-icon.ventas { background: #E8F5E9; }
+    .admin-stat-icon.pedidos { background: #FFF1E8; }
+    .admin-stat-icon.reservas { background: #FFF3E0; }
+    .admin-stat-info { flex: 1; }
+    .admin-stat-label { font-size: 11px; color: var(--ra-muted); font-weight: 600; }
+    .admin-stat-value { font-size: 19px; font-weight: 900; color: var(--ra-dark); }
+    .admin-table { background: white; border-radius: var(--ra-radius); overflow: hidden; box-shadow: var(--ra-shadow); }
+    .admin-table-row { display: flex; align-items: center; padding: 11px 13px; border-bottom: 1px solid #F0E6DC; cursor: pointer; transition: background .15s; }
+    .admin-table-row:hover { background: #FFF8F0; }
+    .admin-table-row:last-child { border-bottom: none; }
+    .admin-table-icon { font-size: 18px; margin-right: 9px; }
+    .admin-table-info { flex: 1; }
+    .admin-table-name { font-size: 12px; font-weight: 800; color: var(--ra-dark); }
+    .admin-table-detail { font-size: 10px; color: var(--ra-muted); }
+    .admin-table-status { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; }
+    .admin-table-status.pendiente { background: #FFF3E0; color: #E65100; }
+    .admin-table-status.entregado { background: #E8F5E9; color: #2E7D32; }
+    .admin-table-status.en-camino { background: #FFF1E8; color: #D65A31; }
+    .admin-table-status.confirmada { background: #E8F5E9; color: #2E7D32; }
+    .admin-nav { background: white; border-top: 1px solid #EEE; display: flex; }
+
+    /* Delivery role */
+    .delivery-job-card { background: white; border-radius: var(--ra-radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--ra-shadow); border-left: 4px solid var(--ra-primary); }
+    .delivery-job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .delivery-job-id { font-size: 11px; color: var(--ra-muted); font-weight: 700; }
+    .delivery-job-status { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: var(--ra-primary); color: white; }
+    .delivery-job-address { font-size: 12px; color: var(--ra-dark); font-weight: 700; margin-bottom: 4px; }
+    .delivery-job-client { font-size: 11px; color: var(--ra-muted); }
+    .delivery-job-total { font-size: 15px; font-weight: 900; color: var(--ra-primary); margin-top: 6px; }
+    .delivery-action-row { display: flex; gap: 7px; margin-top: 10px; }
+    .delivery-action-btn { flex: 1; padding: 9px; border-radius: var(--ra-radius-sm); border: none; font-size: 12px; font-weight: 800; cursor: pointer; font-family: 'Nunito', sans-serif; }
+    .delivery-action-btn.accept { background: var(--ra-green); color: white; }
+    .delivery-action-btn.navigate { background: var(--ra-primary); color: white; }
+    .delivery-action-btn.blue { background: var(--ra-blue); color: white; }
+
+    /* Chips extras */
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 20px; display: inline-block; }
+    .badge-success { background: #E8F5E9; color: #2E7D32; }
+    .badge-warning { background: #FFF3E0; color: #E65100; }
+    .badge-info { background: #FFF1E8; color: #D65A31; }
+    .badge-primary { background: #FFF0E6; color: var(--ra-primary); }
+
+    /* Detail card */
+    .detail-section { background: white; border-radius: var(--ra-radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--ra-shadow); }
+    .detail-section-title { font-size: 13px; font-weight: 800; color: var(--ra-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #F0E6DC; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { font-size: 11px; color: var(--ra-muted); font-weight: 600; }
+    .detail-val { font-size: 12px; font-weight: 800; color: var(--ra-dark); }
+
+    /* Admin menu item edit */
+    .admin-menu-item { background: white; border-radius: var(--ra-radius-sm); padding: 12px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; box-shadow: var(--ra-shadow); }
+    .admin-menu-emoji { font-size: 26px; min-width: 38px; text-align: center; }
+    .admin-menu-info { flex: 1; }
+    .admin-menu-name { font-size: 12px; font-weight: 800; color: var(--ra-dark); }
+    .admin-menu-price { font-size: 13px; font-weight: 900; color: var(--ra-primary); }
+    .admin-menu-toggle { display: flex; gap: 6px; }
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: none; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .icon-btn.edit { background: #FFF1E8; }
+    .icon-btn.del { background: #FFEBEE; }
+    .icon-btn.toggle { background: #E8F5E9; }
+
+    /* Charts / Stats */
+    .chart-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .chart-bar-label { font-size: 11px; color: var(--ra-muted); font-weight: 700; width: 80px; flex-shrink: 0; }
+    .chart-bar-wrap { flex: 1; background: #F0E6DC; border-radius: 4px; height: 10px; overflow: hidden; }
+    .chart-bar-fill { height: 100%; border-radius: 4px; background: var(--ra-primary); transition: width .5s ease; }
+    .chart-bar-val { font-size: 11px; font-weight: 800; color: var(--ra-dark); width: 40px; text-align: right; }
+
+    /* Delivery status steps for repartidor */
+    .delivery-progress { display: flex; flex-direction: column; gap: 0; margin-bottom: 14px; }
+    .dp-step { display: flex; align-items: flex-start; gap: 12px; position: relative; padding-bottom: 18px; }
+    .dp-step:last-child { padding-bottom: 0; }
+    .dp-step-line { position: absolute; left: 15px; top: 30px; bottom: 0; width: 2px; background: #E0C9B4; }
+    .dp-step:last-child .dp-step-line { display: none; }
+    .dp-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; z-index: 1; }
+    .dp-dot.done { background: var(--ra-green); }
+    .dp-dot.active { background: var(--ra-primary); animation: pulse 1.5s infinite; }
+    .dp-dot.pending { background: #E0C9B4; }
+    .dp-info { flex: 1; }
+    .dp-title { font-size: 13px; font-weight: 800; color: var(--ra-dark); }
+    .dp-desc { font-size: 11px; color: var(--ra-muted); margin-top: 2px; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(224,123,57,0.4); } 50% { box-shadow: 0 0 0 8px rgba(224,123,57,0); } }
+
+    /* Delivery complete */
+    .delivery-complete { text-align: center; padding: 24px 18px; }
+    .delivery-complete-icon { font-size: 58px; margin-bottom: 14px; }
+    .delivery-complete-title { font-size: 20px; font-weight: 900; color: var(--ra-dark); margin-bottom: 6px; }
+    .delivery-complete-sub { font-size: 13px; color: var(--ra-muted); margin-bottom: 20px; }
+    .delivery-receipt { background: white; border-radius: var(--ra-radius); padding: 18px; text-align: left; box-shadow: var(--ra-shadow); margin-bottom: 16px; }
+    .delivery-receipt-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; }
+    .delivery-receipt-row.total { border-top: 1px dashed #E0C9B4; margin-top: 6px; padding-top: 10px; font-weight: 900; font-size: 14px; }
+
+    /* Rating stars */
+    .star-row { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+    .star { font-size: 32px; cursor: pointer; transition: transform .15s; filter: grayscale(1); }
+    .star.lit { filter: none; transform: scale(1.15); }
+    .star:hover { transform: scale(1.2); filter: none; }
+
+    /* Tab bar for admin/delivery */
+    .tab-bar { display: flex; background: white; border-bottom: 1px solid #EEE; overflow-x: auto; }
+    .tab-btn { flex-shrink: 0; padding: 12px 14px; font-size: 12px; font-weight: 700; color: var(--ra-muted); border: none; background: none; cursor: pointer; border-bottom: 2.5px solid transparent; font-family: 'Nunito', sans-serif; white-space: nowrap; }
+    .tab-btn.active { color: var(--ra-primary); border-bottom-color: var(--ra-primary); }
+
+    /* Notif badge */
+    .notif-badge { background: var(--ra-red); color: white; border-radius: 50%; width: 16px; height: 16px; font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; }
+
+    /* Toggle switch */
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle { width: 42px; height: 24px; background: #E0C9B4; border-radius: 12px; position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0; }
+    .toggle.on { background: var(--ra-green); }
+    .toggle-knob { width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left .2s; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    .toggle.on .toggle-knob { left: 20px; }
+    .toggle-label { font-size: 12px; font-weight: 700; color: var(--ra-dark); }
+
+    /* Input group with icon */
+    .input-group { position: relative; }
+    .input-group .form-input { padding-left: 38px; }
+    .input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; }
+
+
+    /* ===========================
+       MEJORA VISUAL MODERNA
+       Solo cambia estetica, mantiene estructura y funciones originales
+    =========================== */
+    body {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 190, 61, .28), transparent 28%),
+        radial-gradient(circle at 80% 0%, rgba(214, 90, 49, .24), transparent 32%),
+        linear-gradient(145deg, #2B160E 0%, #7A3217 45%, #F4C78E 130%);
+      padding: 18px 0;
+    }
+    #app {
+      background: linear-gradient(180deg, #FFF9F1 0%, #FFF3E3 100%);
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: 0 28px 80px rgba(30, 12, 4, .42), inset 0 0 0 1px rgba(255,255,255,.30);
+    }
+    .screen { background: linear-gradient(180deg, #FFF9F1 0%, #FFF3E3 100%); }
+    .header {
+      background: linear-gradient(135deg, var(--ra-primary) 0%, var(--ra-primary-dark) 100%) !important;
+      box-shadow: 0 12px 26px rgba(143, 47, 18, .18);
+    }
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(214,90,49,.95) 0%, rgba(143,47,18,.94) 78%),
+        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80') center/cover;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--ra-shadow-lg);
+    }
+    .hero-title { letter-spacing: -.4px; text-shadow: 0 2px 12px rgba(0,0,0,.16); }
+    .hero-btn, .btn-main, .btn-outline, .chip, .mesa-card, .pago-opcion, .role-btn, .delivery-action-btn, .cart-btn, .driver-action-btn, .icon-btn {
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .hero-btn:hover, .btn-main:hover, .btn-outline:hover, .chip:hover, .mesa-card:hover, .pago-opcion:hover, .role-btn:hover, .delivery-action-btn:hover, .cart-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(86, 42, 17, .16);
+    }
+    .btn-main {
+      background: linear-gradient(135deg, var(--ra-primary) 0%, var(--ra-primary-dark) 100%);
+      box-shadow: 0 10px 22px rgba(214,90,49,.25);
+    }
+    .btn-main:hover { background: linear-gradient(135deg, #E66B3D 0%, #9F3918 100%); }
+    .btn-outline {
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(8px);
+    }
+    .content::-webkit-scrollbar { width: 5px; }
+    .content::-webkit-scrollbar-thumb { background: rgba(214,90,49,.35); border-radius: 20px; }
+    .confirm-card, .tracking-card, .driver-card, .chat-container, .pago-card, .admin-stat-card,
+    .admin-table, .delivery-job-card, .detail-section, .admin-menu-item, .delivery-receipt {
+      border: 1px solid rgba(214, 90, 49, .10);
+      background: rgba(255,255,255,.90);
+      backdrop-filter: blur(10px);
+    }
+    .menu-item {
+      border: 1px solid rgba(214,90,49,.10);
+      background: rgba(255,255,255,.92);
+      overflow: hidden;
+    }
+    .menu-emoji {
+      width: 62px;
+      min-width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(86,42,17,.14);
+      background: #F9D7B9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0;
+    }
+    .food-photo, .real-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-photo, .avatar-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: inherit;
+    }
+    .list-avatar {
+      width: 42px;
+      min-width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(86,42,17,.14);
+      flex-shrink: 0;
+      background: #F5E2D0;
+    }
+    .list-avatar.sm { width: 36px; min-width: 36px; height: 36px; }
+    .list-avatar.lg { width: 56px; min-width: 56px; height: 56px; }
+    .brand-logo-photo {
+      width: 86px;
+      height: 86px;
+      border-radius: 28px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 34px rgba(0,0,0,.24);
+      border: 3px solid rgba(255,255,255,.65);
+    }
+    .role-badge {
+      box-shadow: 0 6px 16px rgba(86,42,17,.14);
+    }
+    .cart-bar {
+      background: linear-gradient(135deg, var(--ra-primary) 0%, var(--ra-primary-dark) 100%);
+      box-shadow: 0 -12px 28px rgba(143,47,18,.18);
+    }
+    .cart-btn { background: linear-gradient(135deg, var(--ra-accent), #FFD978); }
+    .map-container {
+      height: 178px;
+      background:
+        linear-gradient(135deg, rgba(255,247,236,.68), rgba(255,233,211,.58)),
+        url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=900&q=80') center/cover;
+      border: 1px solid rgba(214,90,49,.18);
+      box-shadow: var(--ra-shadow);
+    }
+    .map-route-card {
+      background: rgba(255,255,255,.92);
+      border-radius: var(--ra-radius);
+      box-shadow: var(--ra-shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(214,90,49,.12);
+    }
+    .map-route-visual {
+      height: 260px;
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(255,247,236,.50), rgba(255,224,193,.34)),
+        url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=900&q=80') center/cover;
+      border: 1px solid rgba(214,90,49,.18);
+      box-shadow: var(--ra-shadow);
+    }
+    .map-route-visual::before {
+      content: '';
+      position: absolute;
+      inset: 28px 44px 52px 54px;
+      border-left: 6px dashed rgba(214,90,49,.82);
+      border-bottom: 6px dashed rgba(214,90,49,.82);
+      border-radius: 0 0 0 38px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,.16));
+    }
+    .route-pin {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      color: var(--ra-dark);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 8px 22px rgba(0,0,0,.18);
+      max-width: 190px;
+    }
+    .route-pin.start { top: 22px; left: 22px; }
+    .route-pin.end { right: 18px; bottom: 18px; }
+    .route-pin.driver { top: 112px; left: 122px; background: var(--ra-primary); color: white; }
+    .delivery-action-btn.navigate, .delivery-action-btn.blue {
+      background: linear-gradient(135deg, var(--ra-primary) 0%, var(--ra-primary-dark) 100%) !important;
+      color: white !important;
+    }
+    .delivery-action-btn.accept { background: linear-gradient(135deg, var(--ra-green) 0%, #1F6E34 100%) !important; }
+    .badge-info, .admin-table-status.en-camino, .admin-stat-icon.pedidos, .icon-btn.edit {
+      background: #FFF1E8 !important;
+      color: var(--ra-primary-dark) !important;
+    }
+    .tab-btn.active { color: var(--ra-primary); border-bottom-color: var(--ra-primary); }
+    .delivery-job-card { border-left-color: var(--ra-primary); }
+
+    .admin-menu-emoji {
+      width: 54px;
+      min-width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 0 !important;
+      box-shadow: 0 8px 16px rgba(86,42,17,.12);
+    }
+    .admin-menu-emoji img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .driver-avatar {
+      font-size: 0 !important;
+      overflow: hidden;
+      background: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80') center/cover !important;
+      box-shadow: var(--ra-shadow);
+    }
+    .map-marker {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 0 !important;
+      background-size: cover !important;
+      background-position: center !important;
+      border: 3px solid white;
+      box-shadow: 0 8px 20px rgba(0,0,0,.20);
+    }
+    .map-marker.restaurant { background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=300&q=80') !important; }
+    .map-marker.customer { background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=300&q=80') !important; }
+    .map-marker.driver { background-image: url('https://randomuser.me/api/portraits/men/71.jpg') !important; }
+
+    /* ===========================
+       MEJORA SOLO ADMIN
+       Pestañas mas claras y dashboard organizado
+    =========================== */
+    .admin-dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .admin-dashboard-grid .admin-stat-card {
+      margin-bottom: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 106px;
+      position: relative;
+      overflow: hidden;
+    }
+    .admin-dashboard-grid .admin-stat-card::after {
+      content: '';
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      right: -26px;
+      top: -24px;
+      background: rgba(214,90,49,.09);
+    }
+    .admin-dashboard-grid .admin-stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      margin-bottom: 6px;
+    }
+    .admin-section-card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(214,90,49,.12);
+      border-radius: var(--ra-radius);
+      box-shadow: var(--ra-shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .admin-panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .admin-panel-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ra-dark);
+    }
+    .admin-panel-pill {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ra-primary-dark);
+      background: #FFF1E8;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .admin-tab-panel {
+      animation: adminFade .18s ease;
+    }
+    @keyframes adminFade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #s-admin .tab-bar {
+      margin: 0 14px;
+      border: 1px solid rgba(214,90,49,.13);
+      border-radius: 18px;
+      padding: 5px;
+      gap: 5px;
+      background: rgba(255,255,255,.86);
+      box-shadow: 0 8px 22px rgba(86,42,17,.10);
+      overflow: visible;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    #s-admin .tab-btn {
+      flex: 1;
+      border-radius: 14px;
+      border-bottom: none !important;
+      padding: 10px 8px;
+      color: var(--ra-muted);
+      font-size: 11px;
+      position: relative;
+    }
+    #s-admin .tab-btn.active {
+      background: linear-gradient(135deg, var(--ra-primary) 0%, var(--ra-primary-dark) 100%);
+      color: #fff !important;
+      box-shadow: 0 8px 18px rgba(214,90,49,.24);
+    }
+    #s-admin .tab-btn.active .notif-badge {
+      background: white;
+      color: var(--ra-primary-dark);
+    }
+    .admin-current-label {
+      margin: 14px 20px 0;
+      background: rgba(255,241,232,.94);
+      color: var(--ra-primary-dark);
+      border: 1px solid rgba(214,90,49,.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: var(--ra-shadow);
+    }
+    .admin-empty-note {
+      text-align: center;
+      padding: 22px 14px;
+      color: var(--ra-muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+
+
+    /* ===========================
+       AJUSTE ANDROID + EFECTOS EXTRA
+       No cambia funciones, solo adapta a pantalla real y mejora interacción
+    =========================== */
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0 !important;
+      background: var(--ra-cream) !important;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body { display: block !important; }
+    #app {
+      width: 100% !important;
+      max-width: none !important;
+      height: 100vh !important;
+      min-height: 100vh !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+      overflow: hidden !important;
+      background: linear-gradient(180deg, #FFF9F1 0%, #FFF3E3 100%) !important;
+    }
+    .screen {
+      height: 100vh !important;
+      min-height: 100vh !important;
+    }
+    .content {
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 92px !important;
+    }
+    .validation-overlay {
+      left: 0 !important;
+      transform: none !important;
+      width: 100% !important;
+    }
+    button, .hero-btn, .btn-main, .btn-outline, .chip, .mesa-card, .pago-opcion, .role-btn,
+    .delivery-action-btn, .cart-btn, .driver-action-btn, .icon-btn, .nav-item, .admin-table-row {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    button:active, .hero-btn:active, .btn-main:active, .btn-outline:active, .chip:active,
+    .mesa-card:active, .pago-opcion:active, .role-btn:active, .delivery-action-btn:active,
+    .cart-btn:active, .driver-action-btn:active, .icon-btn:active, .nav-item:active, .admin-table-row:active {
+      transform: scale(.96) !important;
+      filter: brightness(1.05);
+    }
+    .btn-main, .hero-btn-primary, .cart-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-main::after, .hero-btn-primary::after, .cart-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.28) 45%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform .45s ease;
+    }
+    .btn-main:active::after, .hero-btn-primary:active::after, .cart-btn:active::after {
+      transform: translateX(120%);
+    }
+    .feedback-card {
+      background: linear-gradient(135deg, #fff 0%, #FFF1E8 100%);
+      border-radius: var(--ra-radius);
+      padding: 14px;
+      box-shadow: var(--ra-shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      border: 1px solid rgba(214,90,49,.15);
+      cursor: pointer;
+    }
+    .feedback-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--ra-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(214,90,49,.25);
+    }
+    .feedback-type-row { display:flex; gap:8px; margin-bottom:14px; }
+    .feedback-type { flex:1; border:1.5px solid #E0C9B4; border-radius:14px; padding:11px 8px; background:white; text-align:center; font-size:12px; font-weight:900; cursor:pointer; }
+    .feedback-type.selected { border-color:var(--ra-primary); background:#FFF0E6; color:var(--ra-primary-dark); }
+    .feedback-item { background:white; border-radius:var(--ra-radius); padding:14px; box-shadow:var(--ra-shadow); margin-bottom:10px; border-left:4px solid var(--ra-primary); }
+    .feedback-item.sugerencia { border-left-color:var(--ra-green); }
+    .feedback-badge { font-size:10px; font-weight:900; border-radius:999px; padding:4px 8px; background:#FFF1E8; color:var(--ra-primary-dark); }
+    .feedback-badge.sugerencia { background:#E8F5E9; color:#2E7D32; }
+    .mini-chat-note { font-size:11px; color:var(--ra-muted); font-weight:700; margin-bottom:8px; }
+
+    /* ===========================
+       AJUSTE FINAL: NOTCH + BOTONES CELULAR + WHATSAPP
+       No modifica pantallas ni funciones existentes.
+    =========================== */
+    .header {
+      padding-top: calc(18px + env(safe-area-inset-top, 0px)) !important;
+    }
+    .content {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .bottom-nav, .admin-nav, .cart-bar {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .whatsapp-float {
+      position: fixed;
+      right: 18px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      z-index: 9998;
+      min-width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      padding: 0 14px;
+      background: #25D366;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      font-size: 23px;
+      font-weight: 900;
+      box-shadow: 0 12px 30px rgba(37, 211, 102, .35);
+      border: 2px solid rgba(255,255,255,.75);
+      animation: waPulse 1.8s infinite;
+      font-family: 'Nunito', sans-serif;
+    }
+    .whatsapp-float span {
+      font-size: 12px;
+      letter-spacing: .2px;
+    }
+    .whatsapp-inline {
+      width: 100%;
+      border: none;
+      border-radius: var(--ra-radius);
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: white;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 22px rgba(37,211,102,.22);
+      margin-top: 10px;
+    }
+    .whatsapp-inline:active,
+    .whatsapp-float:active {
+      transform: scale(.96);
+      filter: brightness(1.05);
+    }
+    @keyframes waPulse {
+      0%, 100% { box-shadow: 0 12px 30px rgba(37, 211, 102, .35), 0 0 0 0 rgba(37,211,102,.30); }
+      50% { box-shadow: 0 12px 30px rgba(37, 211, 102, .35), 0 0 0 10px rgba(37,211,102,0); }
+    }
+
+  </style>
+</head>
+<body>
+<!-- Validation Toast -->
+<div class="validation-overlay">
+  <div class="toast" id="global-toast">
+    <div class="toast-icon">⚠️</div>
+    <div class="toast-content">
+      <div class="toast-title" id="toast-title">Campos requeridos</div>
+      <div class="toast-msg" id="toast-msg">Por favor completa los siguientes campos:</div>
+      <div class="toast-fields" id="toast-fields"></div>
+    </div>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script>
+  // ===========================
+  //  DATOS
+  // ===========================
+  var prices = [28, 32, 45, 18, 12];
+  var menuItems = [
+    { name: 'Lomo Saltado', desc: 'Res, papas fritas, tomate, soya', price: 28, emoji: '🦙', disponible: true },
+    { name: 'Ceviche Andino', desc: 'Pescado, limón, ají amarillo, choclo', price: 32, emoji: '🍲', disponible: true },
+    { name: 'Pachamanca', desc: 'Carne mixta, papas, humitas', price: 45, emoji: '🍖', disponible: true },
+    { name: 'Sopa de Quinua', desc: 'Quinua, verduras, hierbas andinas', price: 18, emoji: '🥘', disponible: true },
+    { name: 'Arroz con Leche', desc: 'Canela, leche evaporada, pasas', price: 12, emoji: '🍮', disponible: true }
+  ];
+
+  // Fotos realistas de acuerdo a cada plato del menu
+  var foodPhotos = [
+    'https://loremflickr.com/600/600/lomo-saltado,peruvian-food?lock=101',
+    'https://loremflickr.com/600/600/ceviche,peruvian-food?lock=102',
+    'https://loremflickr.com/600/600/pachamanca,peruvian-food?lock=103',
+    'https://loremflickr.com/600/600/quinoa-soup,soup?lock=104',
+    'https://loremflickr.com/600/600/arroz-con-leche,dessert?lock=105'
+  ];
+  menuItems.forEach(function(item, i) {
+    item.emoji = '<img class="food-photo" src="' + foodPhotos[i] + '" alt="' + item.name + '">';
+  });
+
+  // Fotos realistas para personas de acuerdo al nombre
+  var personPhotoMap = {
+    'Carlos Mendoza': 'https://randomuser.me/api/portraits/men/71.jpg',
+    'Carlos López': 'https://randomuser.me/api/portraits/men/32.jpg',
+    'Juan Pérez': 'https://randomuser.me/api/portraits/men/45.jpg',
+    'Diego Quispe': 'https://randomuser.me/api/portraits/men/64.jpg',
+    'Pedro Salas': 'https://randomuser.me/api/portraits/men/24.jpg',
+    'María García': 'https://randomuser.me/api/portraits/women/44.jpg',
+    'Ana Torres': 'https://randomuser.me/api/portraits/women/68.jpg',
+    'Sofia Mendoza': 'https://randomuser.me/api/portraits/women/52.jpg',
+    'Luz Mamani': 'https://randomuser.me/api/portraits/women/28.jpg',
+    'Rosa Chávez': 'https://randomuser.me/api/portraits/women/48.jpg'
+  };
+
+  function getPersonPhoto(name) {
+    if (personPhotoMap[name]) return personPhotoMap[name];
+    var n = (name || '').toLowerCase();
+    if (/(maria|maría|ana|sofia|sofía|luz|rosa|cindy)/.test(n)) return 'https://randomuser.me/api/portraits/women/60.jpg';
+    if (/(carlos|juan|diego|pedro|daniel)/.test(n)) return 'https://randomuser.me/api/portraits/men/60.jpg';
+    var first = n.split(' ')[0] || '';
+    return /a$/.test(first) ? 'https://randomuser.me/api/portraits/women/60.jpg' : 'https://randomuser.me/api/portraits/men/60.jpg';
+  }
+
+  function avatarHtml(name, extraClass) {
+    return '<div class="list-avatar ' + (extraClass || '') + '"><img class="avatar-photo" src="' + getPersonPhoto(name) + '" alt="' + name + '"></div>';
+  }
+
+  var currentRole = 'cliente';
+  var qtys = [0, 0, 0, 0, 0];
+  var selMesa = '', selCap = '', selHora = '';
+  var deliveryData = { nombre: '', telefono: '', direccion: '', referencia: '' };
+  var orderStatus = 0;
+  var chatMessages = [];
+  var reservaPago = 0;
+  var deliveryPago = 0;
+  var deliveryActiveJob = null;
+  var deliveryJobStep = 0; // 0=accepted, 1=picked, 2=onway, 3=delivered
+  var ratingVal = 0;
+
+  var orders = [
+    { id: 'DEL001', cliente: 'María García', direccion: 'Av. Larco 456', total: 85, status: 'pendiente', items: '2x Lomo Saltado, 1x Ceviche', hora: '13:45', telefono: '999-111-222' },
+    { id: 'DEL002', cliente: 'Carlos López', direccion: 'Jr. de la Unión 789', total: 60, status: 'en-camino', items: '1x Pachamanca', hora: '14:10', telefono: '999-333-444' },
+    { id: 'DEL003', cliente: 'Ana Torres', direccion: 'Av. Arequipa 123', total: 45, status: 'entregado', items: '1x Lomo Saltado', hora: '12:30', telefono: '999-555-666' }
+  ];
+
+  var reservas = [
+    { id: 'RA101', mesa: 'M-03', nombre: 'Juan Pérez', fecha: '15/05/2026', hora: '20:00', personas: 4, status: 'confirmada', telefono: '999-777-888', pago: 'Yape' },
+    { id: 'RA102', mesa: 'M-01', nombre: 'Sofia Mendoza', fecha: '16/05/2026', hora: '13:00', personas: 2, status: 'pendiente', telefono: '999-999-000', pago: 'Tarjeta' },
+    { id: 'RA103', mesa: 'M-06', nombre: 'Diego Quispe', fecha: '17/05/2026', hora: '19:00', personas: 6, status: 'confirmada', telefono: '999-123-456', pago: 'Yape' }
+  ];
+
+  var feedbacks = [
+    { id: 'QS001', tipo: 'sugerencia', nombre: 'María García', telefono: '999-111-222', mensaje: 'Agregar más opciones vegetarianas al menú.', fecha: 'Hoy 10:20', estado: 'pendiente' },
+    { id: 'QS002', tipo: 'queja', nombre: 'Carlos López', telefono: '999-333-444', mensaje: 'El pedido demoró más de lo esperado.', fecha: 'Hoy 11:05', estado: 'pendiente' }
+  ];
+  var selectedFeedbackType = 'queja';
+
+  // ===========================
+  //  TOAST / VALIDATION
+  // ===========================
+  var toastTimer = null;
+  function showToast(title, msg, fields) {
+    var t = document.getElementById('global-toast');
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-msg').textContent = msg;
+    var fc = document.getElementById('toast-fields');
+    fc.innerHTML = (fields || []).map(function(f) {
+      return '<span class="toast-field-chip">' + f + '</span>';
+    }).join('');
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3500);
+  }
+
+  // ===========================
+  //  NAVEGACION
+  // ===========================
+  var screenHistory = [];
+  var currentScreenId = 's-login';
+
+  function activateScreen(id) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    var el = document.getElementById(id);
+    if (el) {
+      el.classList.add('active');
+      currentScreenId = id;
+    }
+  }
+
+  function go(id, fromBackButton) {
+    var active = document.querySelector('.screen.active');
+    var activeId = active ? active.id : currentScreenId;
+
+    if (!fromBackButton && activeId && activeId !== id) {
+      screenHistory.push(activeId);
+    }
+
+    activateScreen(id);
+  }
+
+  function goBackApp() {
+    if (screenHistory.length > 0) {
+      var last = screenHistory.pop();
+      activateScreen(last);
+      return true;
+    }
+
+    var active = document.querySelector('.screen.active');
+    var activeId = active ? active.id : currentScreenId;
+
+    if (activeId && activeId !== 's-home' && activeId !== 's-login') {
+      activateScreen('s-home');
+      return true;
+    }
+
+    return false;
+  }
+
+  window.goBackApp = goBackApp;
+
+  function openWhatsApp(phone, message) {
+    var cleanPhone = String(phone || '').replace(/\D/g, '');
+    var text = encodeURIComponent(message || 'Hola, necesito información sobre mi pedido.');
+    window.location.href = 'https://wa.me/' + cleanPhone + '?text=' + text;
+  }
+
+  window.openWhatsApp = openWhatsApp;
+
+  function setRole(role) {
+    currentRole = role;
+    if (role === 'admin') go('s-admin');
+    else if (role === 'delivery') go('s-delivery-role');
+    else go('s-home');
+  }
+
+  // ===========================
+  //  CARRITO
+  // ===========================
+  function changeQty(i, d) {
+    qtys[i] = Math.max(0, qtys[i] + d);
+    document.getElementById('q' + i).textContent = qtys[i];
+    updateCart();
+  }
+
+  function updateCart() {
+    var total = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0);
+    var count = qtys.reduce(function(s, q) { return s + q; }, 0);
+    var bar = document.getElementById('cart-bar');
+    if (bar) {
+      if (count > 0) {
+        bar.style.display = 'flex';
+        document.getElementById('cart-count').textContent = count + ' platos';
+        document.getElementById('cart-total').textContent = 'S/ ' + total;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+  }
+
+  // ===========================
+  //  RESERVA
+  // ===========================
+  function selectMesa(el, id, cap) {
+    if (el.classList.contains('ocupada')) return;
+    document.querySelectorAll('.mesa-card').forEach(function(m) { m.classList.remove('selected'); });
+    el.classList.add('selected');
+    selMesa = id;
+    selCap = cap;
+  }
+
+  function pickHora(el, h) {
+    document.querySelectorAll('#chips-hora .chip').forEach(function(c) { c.classList.remove('selected'); });
+    el.classList.add('selected');
+    selHora = h;
+  }
+
+  function nextReserva1() {
+    var fecha = document.getElementById('inp-fecha').value;
+    var missing = [];
+    if (!selMesa) missing.push('Mesa');
+    if (!fecha) missing.push('Fecha');
+    if (!selHora) missing.push('Horario');
+    if (missing.length > 0) {
+      showToast('Campos requeridos', 'Por favor completa los siguientes campos:', missing);
+      return;
+    }
+    go('s-reserva-2');
+  }
+
+  function nextReserva2() {
+    var n = document.getElementById('inp-nombre').value.trim();
+    var t = document.getElementById('inp-tel').value.trim();
+    var e = document.getElementById('inp-email').value.trim();
+    var missing = [];
+    if (!n) missing.push('Nombre');
+    if (!t) missing.push('Teléfono');
+    if (!e) missing.push('Correo');
+    if (missing.length > 0) {
+      showToast('Campos requeridos', 'Por favor completa los siguientes campos:', missing);
+      return;
+    }
+    var fecha = document.getElementById('inp-fecha').value;
+    var d = new Date(fecha + 'T12:00:00');
+    var ds = d.toLocaleDateString('es-PE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('cf-mesa').textContent = selMesa;
+    document.getElementById('cf-cap').textContent = selCap + ' personas';
+    document.getElementById('cf-fecha').textContent = ds;
+    document.getElementById('cf-hora').textContent = selHora;
+    document.getElementById('cf-nombre').textContent = n;
+    document.getElementById('cf-tel').textContent = t;
+    go('s-reserva-3');
+  }
+
+  function selectPago(tipo) {
+    reservaPago = tipo;
+    document.querySelectorAll('#reserva-pago-opts .pago-opcion').forEach(function(p) { p.classList.remove('selected'); });
+    document.getElementById('pago-opcion-' + tipo).classList.add('selected');
+  }
+
+  function confirmarReserva() {
+    if (reservaPago === 0) {
+      showToast('Método de pago', 'Selecciona cómo quieres pagar tu reserva:', ['Yape / Plin', 'Tarjeta']);
+      return;
+    }
+    var code = 'RA' + Math.floor(Math.random() * 900 + 100);
+    var n = document.getElementById('inp-nombre').value.trim();
+    var t = document.getElementById('inp-tel').value.trim();
+    var fecha = document.getElementById('inp-fecha').value;
+    var d = new Date(fecha + 'T12:00:00');
+    var ds = d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    var pagoLabel = reservaPago === 1 ? 'Yape/Plin' : 'Tarjeta';
+
+    // Nueva interaccion: la reserva creada por el cliente aparece en Admin > Reservas
+    reservas.unshift({
+      id: code,
+      mesa: selMesa,
+      nombre: n,
+      fecha: ds,
+      hora: selHora,
+      personas: parseInt(selCap, 10) || 2,
+      status: 'confirmada',
+      telefono: t,
+      pago: pagoLabel
+    });
+
+    render();
+    document.getElementById('codigo-reserva').textContent = '#' + code;
+    go('s-exito');
+  }
+
+  // ===========================
+  //  DELIVERY CLIENTE
+  // ===========================
+  function goDeliveryCheckout() {
+    var count = qtys.reduce(function(s, q) { return s + q; }, 0);
+    if (count === 0) {
+      showToast('Carrito vacío', 'Selecciona al menos un plato para continuar.', []);
+      return;
+    }
+    renderCheckout();
+    go('s-delivery-checkout');
+  }
+
+  function renderCheckout() {
+    var total = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0);
+    var itemsHtml = qtys.map(function(q, i) {
+      if (q > 0) return '<div class="confirm-row"><span class="confirm-label">' + q + 'x ' + menuItems[i].name + '</span><span class="confirm-value">S/ ' + (q * prices[i]) + '</span></div>';
+      return '';
+    }).join('');
+    var checkoutEl = document.getElementById('checkout-items');
+    if (checkoutEl) {
+      checkoutEl.innerHTML = itemsHtml;
+      document.getElementById('checkout-total').textContent = 'S/ ' + total;
+    }
+  }
+
+  function updateDeliveryData() {
+    deliveryData.nombre = document.getElementById('del-nombre') ? document.getElementById('del-nombre').value : '';
+    deliveryData.telefono = document.getElementById('del-telefono') ? document.getElementById('del-telefono').value : '';
+    deliveryData.direccion = document.getElementById('del-direccion') ? document.getElementById('del-direccion').value : '';
+    deliveryData.referencia = document.getElementById('del-referencia') ? document.getElementById('del-referencia').value : '';
+  }
+
+  function confirmDelivery() {
+    updateDeliveryData();
+    var missing = [];
+    if (!deliveryData.nombre) missing.push('Nombre');
+    if (!deliveryData.telefono) missing.push('Teléfono');
+    if (!deliveryData.direccion) missing.push('Dirección');
+    if (missing.length > 0) {
+      showToast('Campos requeridos', 'Por favor completa los datos de entrega:', missing);
+      return;
+    }
+    renderDeliveryPago();
+    go('s-delivery-pago');
+  }
+
+  function renderDeliveryPago() {
+    var total = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0);
+    var subtotal = total;
+    var delivery_fee = 5;
+    var grand_total = subtotal + delivery_fee;
+    var el = document.getElementById('dpago-subtotal');
+    if (el) {
+      el.textContent = 'S/ ' + subtotal;
+      document.getElementById('dpago-envio').textContent = 'S/ ' + delivery_fee;
+      document.getElementById('dpago-total').textContent = 'S/ ' + grand_total;
+    }
+  }
+
+  function selectDeliveryPago(tipo) {
+    deliveryPago = tipo;
+    document.querySelectorAll('#delivery-pago-opts .pago-opcion').forEach(function(p) { p.classList.remove('selected'); });
+    document.getElementById('dpago-opcion-' + tipo).classList.add('selected');
+  }
+
+  function confirmDeliveryPago() {
+    if (deliveryPago === 0) {
+      showToast('Método de pago', 'Selecciona cómo quieres pagar tu pedido:', ['Yape / Plin', 'Tarjeta', 'Efectivo']);
+      return;
+    }
+    renderConfirm();
+    go('s-delivery-confirm');
+  }
+
+  function renderConfirm() {
+    var total = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0);
+    var grand = total + 5;
+    var itemsHtml = qtys.map(function(q, i) {
+      if (q > 0) return '<div class="confirm-row"><span class="confirm-label">' + q + 'x ' + menuItems[i].name + '</span><span class="confirm-value">S/ ' + (q * prices[i]) + '</span></div>';
+      return '';
+    }).join('');
+    itemsHtml += '<div class="confirm-row"><span class="confirm-label">Envío</span><span class="confirm-value">S/ 5</span></div>';
+    var confirmEl = document.getElementById('confirm-items');
+    if (confirmEl) {
+      confirmEl.innerHTML = itemsHtml;
+      document.getElementById('confirm-total').textContent = 'S/ ' + grand;
+    }
+    var pagoLabel = deliveryPago === 1 ? 'Yape/Plin' : deliveryPago === 2 ? 'Tarjeta' : 'Efectivo';
+    document.getElementById('confirm-pago-method').textContent = pagoLabel;
+    var dn = document.getElementById('del-nombre-display');
+    if (dn) {
+      dn.textContent = deliveryData.nombre;
+      document.getElementById('del-telefono-display').textContent = deliveryData.telefono;
+      document.getElementById('del-direccion-display').textContent = deliveryData.direccion;
+    }
+  }
+
+  function placeOrder() {
+    orderStatus = 0;
+    chatMessages = [{ from: 'driver', text: '¡Hola! Ya estamos preparando tu pedido 🔥' }];
+
+    // Nueva interaccion: el pedido del cliente aparece en Admin > Pedidos y en Panel Repartidor
+    var subtotal = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0);
+    var grand = subtotal + 5;
+    var items = qtys.map(function(q, i) {
+      return q > 0 ? q + 'x ' + menuItems[i].name : '';
+    }).filter(Boolean).join(', ');
+    var code = 'DEL' + Math.floor(Math.random() * 900 + 100);
+    var now = new Date();
+    var hora = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    orders.unshift({
+      id: code,
+      cliente: deliveryData.nombre,
+      direccion: deliveryData.direccion,
+      total: grand,
+      status: 'pendiente',
+      items: items,
+      hora: hora,
+      telefono: deliveryData.telefono
+    });
+
+    render();
+    go('s-delivery-tracking');
+    setTimeout(function() { orderStatus = 1; renderTracking(); }, 5000);
+    setTimeout(function() { orderStatus = 2; renderTracking(); }, 12000);
+  }
+
+  function renderTracking() {
+    var content = document.querySelector('#s-delivery-tracking .content');
+    if (!content) return;
+    var total = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0) + 5;
+
+    if (orderStatus < 2) {
+      content.innerHTML = '<div class="tracking-card"><div class="tracking-status">' + (orderStatus === 0 ? '🔥 Preparando tu pedido' : '🛵 En camino') + '</div><div class="tracking-time">' + (orderStatus === 0 ? 'Tiempo estimado: 15-20 min' : 'Llega en ~8 min') + '</div><div class="tracking-timeline"><div class="tracking-step done"><div class="tracking-step-icon">✓</div><div class="tracking-step-label">Confirmado</div></div><div class="tracking-step ' + (orderStatus >= 0 ? 'done' : '') + '"><div class="tracking-step-icon">👨‍🍳</div><div class="tracking-step-label">Preparando</div></div><div class="tracking-step ' + (orderStatus >= 1 ? 'active' : '') + '"><div class="tracking-step-icon">🛵</div><div class="tracking-step-label">En camino</div></div><div class="tracking-step ' + (orderStatus >= 2 ? 'done' : '') + '"><div class="tracking-step-icon">🏠</div><div class="tracking-step-label">Entregado</div></div></div></div><div class="map-container"><div class="map-marker restaurant">🏔️</div><div class="map-label restaurant">Rincón Andino</div><div class="map-marker driver">🏃</div><div class="map-marker customer">🏠</div><div class="map-label customer">Tu casa</div>' + (orderStatus >= 1 ? '<div class="map-distance">🚗 2.3 km · ~8 min</div>' : '') + '</div><div class="driver-card"><div class="driver-avatar"><img class="avatar-photo" src="https://randomuser.me/api/portraits/men/71.jpg" alt="Carlos Mendoza"></div><div class="driver-info"><div class="driver-name">Carlos Mendoza</div><div class="driver-vehicle">Motocicleta · ABC-123</div><div class="driver-rating">⭐ 4.9 (230 entregas)</div></div><div class="driver-actions"><button class="driver-action-btn call" onclick="openWhatsApp(\'51982673892\', \'Hola, quiero comunicarme por mi pedido de Rincón Andino.\')">🟢</button><button class="driver-action-btn msg">💬</button></div></div><button class="whatsapp-inline" onclick="openWhatsApp(\'51982673892\', \'Hola, quiero comunicarme por mi pedido de Rincón Andino.\')">🟢 Llamar / escribir por WhatsApp</button><a class="whatsapp-float" href="#" onclick="openWhatsApp(\'51982673892\', \'Hola, quiero comunicarme por mi pedido de Rincón Andino.\');return false;">🟢<span>WhatsApp</span></a><div class="chat-container"><div class="chat-messages" id="chat-messages"></div><div class="chat-input-area"><input type="text" class="chat-input" id="chat-input" placeholder="Escribe al repartidor..."><button class="chat-send" onclick="sendChat()">➤</button></div></div>';
+      renderChat();
+    } else {
+      var itemsHtml = qtys.map(function(q, i) {
+        if (q > 0) return '<div class="delivery-receipt-row"><span>' + q + 'x ' + menuItems[i].name + '</span><span>S/ ' + (q * prices[i]) + '</span></div>';
+        return '';
+      }).join('');
+      content.innerHTML = '<div class="delivery-complete"><div class="delivery-complete-icon">✅</div><div class="delivery-complete-title">¡Pedido Entregado!</div><div class="delivery-complete-sub">Gracias por tu preferencia. ¿Cómo fue tu experiencia?</div><div class="delivery-receipt"><div style="font-size:13px;font-weight:800;color:var(--ra-dark);margin-bottom:10px;">🧾 Comprobante</div>' + itemsHtml + '<div class="delivery-receipt-row"><span>Envío</span><span>S/ 5</span></div><div class="delivery-receipt-row total"><span>Total pagado</span><span>S/ ' + total + '</span></div></div><div style="background:white;border-radius:var(--ra-radius);padding:16px;box-shadow:var(--ra-shadow);margin-bottom:16px;"><div style="font-size:13px;font-weight:800;color:var(--ra-dark);text-align:center;margin-bottom:8px;">⭐ Califica tu pedido</div><div class="star-row" id="star-row"><span class="star" onclick="setRating(1)">⭐</span><span class="star" onclick="setRating(2)">⭐</span><span class="star" onclick="setRating(3)">⭐</span><span class="star" onclick="setRating(4)">⭐</span><span class="star" onclick="setRating(5)">⭐</span></div><div style="font-size:11px;color:var(--ra-muted);text-align:center;" id="rating-label">Toca para calificar</div></div><button class="btn-main" onclick="resetApp()">🏠 Volver al inicio</button></div>';
+    }
+  }
+
+  function setRating(n) {
+    ratingVal = n;
+    var stars = document.querySelectorAll('.star');
+    stars.forEach(function(s, i) {
+      s.classList.toggle('lit', i < n);
+    });
+    var labels = ['', 'Muy malo 😔', 'Regular 😐', 'Bueno 😊', 'Muy bueno 😄', 'Excelente 🤩'];
+    var lbl = document.getElementById('rating-label');
+    if (lbl) lbl.textContent = labels[n];
+  }
+
+  function sendChat() {
+    var input = document.getElementById('chat-input');
+    if (!input || !input.value.trim()) return;
+    chatMessages.push({ from: 'user', text: input.value });
+    input.value = '';
+    renderChat();
+    setTimeout(function() {
+      chatMessages.push({ from: 'driver', text: '¡Ok! Ya estoy a 2 minutos 🏃' });
+      renderChat();
+    }, 1500);
+  }
+
+  function renderChat() {
+    var container = document.getElementById('chat-messages');
+    if (container) {
+      container.innerHTML = chatMessages.map(function(msg) {
+        return '<div class="chat-bubble ' + msg.from + '">' + msg.text + '</div>';
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  function openDeliveryMap(orderId) {
+    var order = orders.find(function(o) { return o.id === orderId; });
+    if (!order) return;
+    var app = document.getElementById('app');
+    var oldMap = document.getElementById('s-delivery-map');
+    if (oldMap) oldMap.remove();
+    var screen = document.createElement('div');
+    screen.className = 'screen';
+    screen.id = 's-delivery-map';
+    screen.innerHTML = '<div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-delivery-role\')">←</button><div class="brand-name">Ruta de entrega</div><div style="width:36px;"></div></div></div>' +
+      '<div class="content"><div class="map-route-card"><div style="font-size:16px;font-weight:900;color:var(--ra-dark);margin-bottom:4px;">Pedido #' + order.id + '</div><div style="font-size:12px;color:var(--ra-muted);font-weight:700;">Direccion: ' + order.direccion + '</div></div>' +
+      '<div class="map-route-visual"><div class="route-pin start">Restaurante</div><div class="route-pin driver">Repartidor</div><div class="route-pin end">' + order.direccion + '</div></div>' +
+      '<div class="detail-section" style="margin-top:14px;"><div class="detail-section-title">Detalle de ruta</div><div class="detail-row"><span class="detail-key">Cliente</span><span class="detail-val">' + order.cliente + '</span></div><div class="detail-row"><span class="detail-key">Telefono</span><span class="detail-val">' + order.telefono + '</span></div><div class="detail-row"><span class="detail-key">Pedido</span><span class="detail-val">S/ ' + order.total + '</span></div><div class="detail-row"><span class="detail-key">Tiempo estimado</span><span class="detail-val">8 - 12 min</span></div></div>' +
+      '<button class="whatsapp-inline" onclick="openWhatsApp(\'51997043273\', \'Hola, soy repartidor de Rincón Andino. Necesito comunicarme sobre el pedido #' + order.id + '.\')">🟢 WhatsApp delivery</button><button class="btn-main" onclick="acceptJob(\'' + order.id + '\')">Aceptar y ver gestion</button><button class="btn-outline" onclick="go(\'s-delivery-role\')">Volver</button></div>';
+    app.appendChild(screen);
+    go('s-delivery-map');
+  }
+
+  // ===========================
+  //  DELIVERY REPARTIDOR
+  // ===========================
+  function acceptJob(orderId) {
+    deliveryActiveJob = orders.find(function(o) { return o.id === orderId; });
+    deliveryJobStep = 0;
+    renderDeliveryJob();
+    go('s-delivery-job');
+  }
+
+  function renderDeliveryJob() {
+    if (!deliveryActiveJob) return;
+    var steps = [
+      { label: 'Ir al restaurante', desc: 'Dirígete a Rincón Andino · Jr. Huancavelica 234', icon: '🏔️' },
+      { label: 'Recoger pedido', desc: 'Confirma los items con el cocinero', icon: '📦' },
+      { label: 'En camino', desc: 'Llevando a ' + deliveryActiveJob.direccion, icon: '🛵' },
+      { label: 'Entregado', desc: 'Confirma con el cliente', icon: '✅' }
+    ];
+    var stepsHtml = steps.map(function(s, i) {
+      var cls = i < deliveryJobStep ? 'done' : (i === deliveryJobStep ? 'active' : 'pending');
+      return '<div class="dp-step"><div class="dp-step-line"></div><div class="dp-dot ' + cls + '">' + (i < deliveryJobStep ? '✓' : s.icon) + '</div><div class="dp-info"><div class="dp-title">' + s.label + '</div><div class="dp-desc">' + s.desc + '</div></div></div>';
+    }).join('');
+    var actionLabel = ['📍 Iniciar navegación', '📦 Confirmar recogida', '🛵 Confirmar salida', '✅ Pedido entregado'];
+    var el = document.getElementById('delivery-job-content');
+    if (!el) return;
+    el.innerHTML = '<div class="detail-section"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="font-size:14px;font-weight:900;color:var(--ra-dark);">#' + deliveryActiveJob.id + '</div><span class="badge badge-info">' + deliveryActiveJob.status + '</span></div><div class="delivery-progress">' + stepsHtml + '</div></div><div class="detail-section"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">' + avatarHtml(deliveryActiveJob.cliente, 'lg') + '<div><div style="font-size:15px;font-weight:900;color:var(--ra-dark);">' + deliveryActiveJob.cliente + '</div><div style="font-size:11px;color:var(--ra-muted);">Cliente de esta entrega</div></div></div><div class="detail-section-title">👤 Cliente</div><div class="detail-row"><span class="detail-key">Nombre</span><span class="detail-val">' + deliveryActiveJob.cliente + '</span></div><div class="detail-row"><span class="detail-key">Teléfono</span><span class="detail-val">' + deliveryActiveJob.telefono + '</span></div><div class="detail-row"><span class="detail-key">Dirección</span><span class="detail-val">' + deliveryActiveJob.direccion + '</span></div><button class="whatsapp-inline" onclick="openWhatsApp(\'51997043273\', \'Hola, soy repartidor de Rincón Andino. Necesito comunicarme sobre el pedido #' + deliveryActiveJob.id + '.\')">🟢 WhatsApp delivery</button></div><div class="detail-section"><div class="detail-section-title">🧾 Pedido</div><div style="font-size:12px;color:var(--ra-muted);font-weight:600;">' + deliveryActiveJob.items + '</div><div class="detail-row" style="margin-top:8px;"><span class="detail-key">Total</span><span class="detail-val" style="color:var(--ra-primary)">S/ ' + deliveryActiveJob.total + '</span></div></div>' + (deliveryJobStep < 4 ? '<button class="btn-main" onclick="advanceJobStep()">' + actionLabel[deliveryJobStep] + '</button>' : '');
+    renderDeliveryJobChat();
+  }
+
+  function advanceJobStep() {
+    if (deliveryJobStep < 3) {
+      deliveryJobStep++;
+      renderDeliveryJob();
+    } else {
+      // Delivered
+      deliveryJobStep = 4;
+      var el = document.getElementById('delivery-job-content');
+      if (el) el.innerHTML = '<div style="text-align:center;padding:30px 16px;"><div style="font-size:58px;margin-bottom:14px;">🎉</div><div style="font-size:20px;font-weight:900;color:var(--ra-dark);margin-bottom:6px;">¡Entregado!</div><div style="font-size:13px;color:var(--ra-muted);margin-bottom:20px;">Pedido #' + deliveryActiveJob.id + ' completado</div><div style="background:white;border-radius:var(--ra-radius);padding:16px;box-shadow:var(--ra-shadow);margin-bottom:16px;text-align:left;"><div class="detail-row"><span class="detail-key">Total cobrado</span><span class="detail-val" style="color:var(--ra-green)">S/ ' + deliveryActiveJob.total + '</span></div><div class="detail-row"><span class="detail-key">Tu ganancia</span><span class="detail-val" style="color:var(--ra-primary)">S/ ' + Math.round(deliveryActiveJob.total * 0.2) + '</span></div></div><button class="btn-main" onclick="go(\'s-delivery-role\')">← Ver más pedidos</button></div>';
+    }
+  }
+
+  // ===========================
+  //  ADMIN
+  // ===========================
+  function adminTab(tab) {
+    document.querySelectorAll('.admin-tab-panel').forEach(function(p) { p.style.display = 'none'; });
+    document.querySelectorAll('#s-admin .tab-btn').forEach(function(b) { b.classList.remove('active'); });
+
+    var panel = document.getElementById('atab-' + tab);
+    var btn = document.getElementById('atabbtn-' + tab);
+    if (panel) panel.style.display = 'block';
+    if (btn) btn.classList.add('active');
+
+    var label = document.getElementById('admin-current-label');
+    var titles = {
+      dashboard: '📊 Estás viendo: Dashboard general',
+      pedidos: '🛵 Estás viendo: Gestión de pedidos',
+      reservas: '📅 Estás viendo: Gestión de reservas'
+    };
+    if (label) label.textContent = titles[tab] || 'Panel administrador';
+  }
+
+  function showOrderDetail(id) {
+    var order = orders.find(function(o) { return o.id === id; });
+    if (!order) return;
+    var statusColors = { pendiente: '#E65100', 'en-camino': '#D65A31', entregado: '#2E7D32' };
+    var statusLabels = { pendiente: '⏳ Pendiente', 'en-camino': '🚚 En camino', entregado: '✅ Entregado' };
+    var el = document.getElementById('order-detail-content');
+    if (el) {
+      el.innerHTML = '<div class="detail-section"><div class="detail-section-title">📋 Información del pedido</div><div class="detail-row"><span class="detail-key">ID</span><span class="detail-val">#' + order.id + '</span></div><div class="detail-row"><span class="detail-key">Estado</span><span class="detail-val" style="color:' + statusColors[order.status] + '">' + statusLabels[order.status] + '</span></div><div class="detail-row"><span class="detail-key">Hora</span><span class="detail-val">' + order.hora + '</span></div></div><div class="detail-section"><div class="detail-section-title">👤 Cliente</div><div class="detail-row"><span class="detail-key">Nombre</span><span class="detail-val">' + order.cliente + '</span></div><div class="detail-row"><span class="detail-key">Teléfono</span><span class="detail-val">' + order.telefono + '</span></div><div class="detail-row"><span class="detail-key">Dirección</span><span class="detail-val">' + order.direccion + '</span></div></div><div class="detail-section"><div class="detail-section-title">🍽️ Items pedidos</div><div style="font-size:12px;color:var(--ra-dark);font-weight:700;padding:8px 0;">' + order.items + '</div><div class="detail-row"><span class="detail-key">Total</span><span class="detail-val" style="color:var(--ra-primary)">S/ ' + order.total + '</span></div></div>';
+    }
+    go('s-admin-order-detail');
+  }
+
+  function updateOrderStatus(id, status) {
+    var order = orders.find(function(o) { return o.id === id; });
+    if (order) {
+      order.status = status;
+      showToast('Estado actualizado', 'El pedido #' + id + ' ahora está: ' + status, []);
+      go('s-admin');
+      setTimeout(function() { render(); go('s-admin'); }, 100);
+    }
+  }
+
+  function showReservaDetail(id) {
+    var r = reservas.find(function(rv) { return rv.id === id; });
+    if (!r) return;
+    var el = document.getElementById('reserva-detail-content');
+    if (el) {
+      el.innerHTML = '<div class="detail-section"><div class="detail-section-title">🗓️ Detalle de Reserva</div><div class="detail-row"><span class="detail-key">Código</span><span class="detail-val">#' + r.id + '</span></div><div class="detail-row"><span class="detail-key">Estado</span><span class="detail-val">' + (r.status === 'confirmada' ? '✅ Confirmada' : '⏳ Pendiente') + '</span></div><div class="detail-row"><span class="detail-key">Mesa</span><span class="detail-val">' + r.mesa + '</span></div><div class="detail-row"><span class="detail-key">Personas</span><span class="detail-val">' + r.personas + ' personas</span></div><div class="detail-row"><span class="detail-key">Fecha</span><span class="detail-val">' + r.fecha + '</span></div><div class="detail-row"><span class="detail-key">Hora</span><span class="detail-val">' + r.hora + '</span></div></div><div class="detail-section"><div class="detail-section-title">👤 Cliente</div><div class="detail-row"><span class="detail-key">Nombre</span><span class="detail-val">' + r.nombre + '</span></div><div class="detail-row"><span class="detail-key">Teléfono</span><span class="detail-val">' + r.telefono + '</span></div><div class="detail-row"><span class="detail-key">Pago</span><span class="detail-val">' + r.pago + '</span></div><div class="detail-row"><span class="detail-key">Anticipo</span><span class="detail-val" style="color:var(--ra-green)">S/ 30.00 ✓</span></div></div>' + (r.status !== 'confirmada' ? '<button class="btn-main" onclick="confirmarReservaAdmin(\'' + id + '\')">✅ Confirmar Reserva</button>' : '<div style="background:#E8F5E9;border-radius:10px;padding:12px;text-align:center;font-size:13px;font-weight:700;color:#2E7D32;margin-top:8px;">✅ Reserva ya confirmada</div>') + '<button class="btn-outline" onclick="go(\'s-admin\')">← Volver</button>';
+    }
+    go('s-admin-reserva-detail');
+  }
+
+  function confirmarReservaAdmin(id) {
+    var r = reservas.find(function(rv) { return rv.id === id; });
+    if (r) {
+      r.status = 'confirmada';
+      showToast('Reserva confirmada', 'La reserva #' + id + ' ha sido confirmada exitosamente.', []);
+      go('s-admin');
+      setTimeout(function() { render(); go('s-admin'); }, 100);
+    }
+  }
+
+  function toggleMenuItem(i) {
+    menuItems[i].disponible = !menuItems[i].disponible;
+    render();
+    go('s-admin-menu');
+    adminMenuTab();
+  }
+
+  function adminMenuTab() {
+    go('s-admin-menu');
+  }
+
+  function adminReportesTab() {
+    go('s-admin-reportes');
+  }
+
+
+
+  // ===========================
+  //  QUEJAS, SUGERENCIAS Y MEJORAS SIN CAMBIAR PANELES ORIGINALES
+  // ===========================
+  function enhanceInterface() {
+    enhanceHomeFeedbackAccess();
+    ensureFeedbackClientScreen();
+    enhanceAdminFeedbackTab();
+  }
+
+  function enhanceHomeFeedbackAccess() {
+    var home = document.getElementById('s-home');
+    if (!home || document.getElementById('feedback-home-card')) return;
+    var content = home.querySelector('.content');
+    if (content) {
+      var card = document.createElement('div');
+      card.className = 'feedback-card';
+      card.id = 'feedback-home-card';
+      card.onclick = function() { go('s-feedback-client'); };
+      card.innerHTML = '<div class="feedback-icon">💬</div><div style="flex:1;"><div style="font-size:13px;font-weight:900;color:var(--ra-dark);">Quejas y sugerencias</div><div style="font-size:11px;color:var(--ra-muted);font-weight:700;">Cuéntanos cómo mejorar tu atención</div></div><div style="font-size:18px;color:var(--ra-primary);font-weight:900;">›</div>';
+      content.appendChild(card);
+    }
+    var nav = home.querySelector('.bottom-nav');
+    if (nav && !document.getElementById('nav-feedback-btn')) {
+      var btn = document.createElement('button');
+      btn.className = 'nav-item';
+      btn.id = 'nav-feedback-btn';
+      btn.onclick = function() { go('s-feedback-client'); };
+      btn.innerHTML = '<span class="nav-icon">💬</span><span class="nav-label">Opinión</span><div class="nav-indicator"></div>';
+      nav.appendChild(btn);
+    }
+  }
+
+  function ensureFeedbackClientScreen() {
+    if (document.getElementById('s-feedback-client')) return;
+    var app = document.getElementById('app');
+    if (!app) return;
+    var screen = document.createElement('div');
+    screen.className = 'screen';
+    screen.id = 's-feedback-client';
+    screen.innerHTML = '<div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-home\')">←</button><div class="brand-name">Quejas y sugerencias</div><div style="width:36px;"></div></div></div>' +
+      '<div class="content"><div class="section-title">💬 Tu opinión importa</div><div class="section-sub">Este apartado es para clientes. Lo que envíes aparecerá en el panel del administrador.</div>' +
+      '<div class="feedback-type-row"><div class="feedback-type selected" id="ft-queja" onclick="selectFeedbackType(\'queja\')">😟 Queja</div><div class="feedback-type" id="ft-sugerencia" onclick="selectFeedbackType(\'sugerencia\')">💡 Sugerencia</div></div>' +
+      '<div class="form-group"><label class="form-label">👤 Nombre</label><input type="text" class="form-input" id="fb-nombre" placeholder="Ej: Daniel Apaza"></div>' +
+      '<div class="form-group"><label class="form-label">📞 Teléfono</label><input type="tel" class="form-input" id="fb-telefono" placeholder="+51 999 999 999"></div>' +
+      '<div class="form-group"><label class="form-label">📝 Mensaje</label><textarea class="form-input" id="fb-mensaje" rows="5" style="resize:none;" placeholder="Escribe aquí tu queja o sugerencia..."></textarea></div>' +
+      '<button class="btn-main" onclick="submitFeedback()">📨 Enviar al administrador</button><button class="btn-outline" onclick="go(\'s-home\')">Cancelar</button></div>';
+    app.appendChild(screen);
+  }
+
+  function selectFeedbackType(tipo) {
+    selectedFeedbackType = tipo;
+    var q = document.getElementById('ft-queja');
+    var s = document.getElementById('ft-sugerencia');
+    if (q) q.classList.toggle('selected', tipo === 'queja');
+    if (s) s.classList.toggle('selected', tipo === 'sugerencia');
+  }
+
+  function submitFeedback() {
+    var n = document.getElementById('fb-nombre') ? document.getElementById('fb-nombre').value.trim() : '';
+    var t = document.getElementById('fb-telefono') ? document.getElementById('fb-telefono').value.trim() : '';
+    var m = document.getElementById('fb-mensaje') ? document.getElementById('fb-mensaje').value.trim() : '';
+    var missing = [];
+    if (!n) missing.push('Nombre');
+    if (!t) missing.push('Teléfono');
+    if (!m) missing.push('Mensaje');
+    if (missing.length > 0) {
+      showToast('Campos requeridos', 'Completa tu opinión antes de enviarla:', missing);
+      return;
+    }
+    var code = 'QS' + Math.floor(Math.random() * 900 + 100);
+    var now = new Date();
+    var fecha = 'Hoy ' + now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    feedbacks.unshift({ id: code, tipo: selectedFeedbackType, nombre: n, telefono: t, mensaje: m, fecha: fecha, estado: 'pendiente' });
+    showToast('✅ Enviado', 'Tu ' + selectedFeedbackType + ' fue enviada al administrador.', []);
+    document.getElementById('fb-nombre').value = '';
+    document.getElementById('fb-telefono').value = '';
+    document.getElementById('fb-mensaje').value = '';
+    go('s-home');
+  }
+
+  function enhanceAdminFeedbackTab() {
+    var admin = document.getElementById('s-admin');
+    if (!admin) return;
+    var tabBar = admin.querySelector('.tab-bar');
+    if (tabBar && !document.getElementById('atabbtn-feedback')) {
+      var btn = document.createElement('button');
+      btn.className = 'tab-btn';
+      btn.id = 'atabbtn-feedback';
+      btn.onclick = function() { adminFeedbackTab(); };
+      btn.innerHTML = '💬 Quejas <span class="notif-badge">' + feedbacks.length + '</span>';
+      tabBar.appendChild(btn);
+    }
+    var content = admin.querySelector('.content');
+    if (content && !document.getElementById('atab-feedback')) {
+      var panel = document.createElement('div');
+      panel.className = 'admin-tab-panel';
+      panel.id = 'atab-feedback';
+      panel.style.display = 'none';
+      content.appendChild(panel);
+      renderAdminFeedback();
+    }
+  }
+
+  function adminFeedbackTab() {
+    document.querySelectorAll('.admin-tab-panel').forEach(function(p) { p.style.display = 'none'; });
+    document.querySelectorAll('#s-admin .tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    var panel = document.getElementById('atab-feedback');
+    var btn = document.getElementById('atabbtn-feedback');
+    if (panel) panel.style.display = 'block';
+    if (btn) btn.classList.add('active');
+    var label = document.getElementById('admin-current-label');
+    if (label) label.textContent = '💬 Estás viendo: Quejas y sugerencias de clientes';
+    renderAdminFeedback();
+  }
+
+  function renderAdminFeedback() {
+    var panel = document.getElementById('atab-feedback');
+    if (!panel) return;
+    var html = feedbacks.map(function(f) {
+      return '<div class="feedback-item ' + f.tipo + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><div style="font-size:13px;font-weight:900;color:var(--ra-dark);">#' + f.id + ' · ' + f.nombre + '</div><span class="feedback-badge ' + f.tipo + '">' + (f.tipo === 'queja' ? '😟 Queja' : '💡 Sugerencia') + '</span></div><div style="font-size:11px;color:var(--ra-muted);font-weight:700;margin-bottom:8px;">📞 ' + f.telefono + ' · ' + f.fecha + '</div><div style="font-size:12px;color:var(--ra-dark);line-height:1.45;font-weight:700;">' + f.mensaje + '</div><div style="display:flex;gap:8px;margin-top:12px;"><button class="delivery-action-btn accept" onclick="markFeedbackDone(\'' + f.id + '\')">✅ Atendido</button><button class="delivery-action-btn navigate" onclick="showToast(\'Respuesta registrada\',\'El administrador tomará en cuenta el comentario #' + f.id + '\',[])">📝 Tomar nota</button></div></div>';
+    }).join('');
+    panel.innerHTML = '<div class="admin-section-card"><div class="admin-panel-title-row"><div class="admin-panel-title">💬 Quejas y sugerencias</div><span class="admin-panel-pill">' + feedbacks.length + ' comentarios</span></div><div class="section-sub" style="margin-bottom:10px;">Aquí aparecen las opiniones enviadas por los clientes desde su apartado.</div>' + (html || '<div class="admin-empty-note">Aún no hay quejas ni sugerencias.</div>') + '</div>';
+  }
+
+  function markFeedbackDone(id) {
+    var f = feedbacks.find(function(x) { return x.id === id; });
+    if (f) {
+      f.estado = 'atendido';
+      showToast('Comentario atendido', 'Se marcó #' + id + ' como revisado.', []);
+      renderAdminFeedback();
+    }
+  }
+
+  function sendDriverChat() {
+    var input = document.getElementById('driver-chat-input');
+    if (!input || !input.value.trim()) return;
+    chatMessages.push({ from: 'driver', text: input.value.trim() });
+    input.value = '';
+    renderDeliveryJobChat();
+  }
+
+  function renderDeliveryJobChat() {
+    var content = document.getElementById('delivery-job-content');
+    if (!content || !deliveryActiveJob) return;
+    var old = document.getElementById('driver-chat-panel');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'driver-chat-panel';
+    box.className = 'detail-section';
+    var msgs = chatMessages.map(function(msg) {
+      var cls = msg.from === 'driver' ? 'user' : 'driver';
+      var who = msg.from === 'driver' ? 'Tú' : deliveryActiveJob.cliente;
+      return '<div class="chat-bubble ' + cls + '"><b style="font-size:10px;display:block;margin-bottom:2px;">' + who + '</b>' + msg.text + '</div>';
+    }).join('');
+    box.innerHTML = '<div class="detail-section-title">💬 Chat con cliente</div><div class="mini-chat-note">Este chat usa los mismos mensajes que ve el cliente en seguimiento del pedido.</div><div class="chat-container" style="height:210px;margin-bottom:0;"><div class="chat-messages" id="driver-chat-messages">' + msgs + '</div><div class="chat-input-area"><input type="text" class="chat-input" id="driver-chat-input" placeholder="Responder al cliente..."><button class="chat-send" onclick="sendDriverChat()">➤</button></div></div>';
+    content.appendChild(box);
+    var c = document.getElementById('driver-chat-messages');
+    if (c) c.scrollTop = c.scrollHeight;
+  }
+
+  // ===========================
+  //  RESET
+  // ===========================
+  function resetApp() {
+    qtys = [0, 0, 0, 0, 0];
+    orderStatus = 0;
+    deliveryData = { nombre: '', telefono: '', direccion: '', referencia: '' };
+    selMesa = ''; selCap = ''; selHora = '';
+    reservaPago = 0;
+    deliveryPago = 0;
+    ratingVal = 0;
+    go('s-home');
+  }
+
+  // ===========================
+  //  RENDER PRINCIPAL
+  // ===========================
+  function render() {
+    var total = qtys.reduce(function(s, q, j) { return s + q * prices[j]; }, 0);
+    var count = qtys.reduce(function(s, q) { return s + q; }, 0);
+    var today = new Date().toISOString().split('T')[0];
+
+    var menuHtml = menuItems.map(function(item, i) {
+      return '<div class="menu-item" style="' + (!item.disponible ? 'opacity:0.5;' : '') + '"><div class="menu-emoji">' + item.emoji + '</div><div class="menu-info"><div class="menu-name">' + item.name + '</div><div class="menu-desc">' + item.desc + '</div><div class="menu-price">S/ ' + item.price + '</div></div><div class="qty-ctrl">' + (!item.disponible ? '<span style="font-size:10px;color:var(--ra-muted);font-weight:700;">No disponible</span>' : '<button class="qty-btn minus" onclick="changeQty(' + i + ',-1)">−</button><span class="qty-num" id="q' + i + '">' + qtys[i] + '</span><button class="qty-btn plus" onclick="changeQty(' + i + ',1)">+</button>') + '</div></div>';
+    }).join('');
+
+    var cartHtml = '<div class="cart-bar" id="cart-bar" style="display:' + (count > 0 ? 'flex' : 'none') + '"><div class="cart-info"><div class="cart-count" id="cart-count">' + count + ' platos</div><div class="cart-total" id="cart-total">S/ ' + total + '</div></div><button class="cart-btn" onclick="goDeliveryCheckout()">Continuar →</button></div>';
+
+    var adminOrdersHtml = orders.map(function(o) {
+      return '<div class="admin-table-row" onclick="showOrderDetail(\'' + o.id + '\')">' + avatarHtml(o.cliente) + '<div class="admin-table-info"><div class="admin-table-name">' + o.cliente + '</div><div class="admin-table-detail">' + o.items.substring(0,30) + '…</div></div><div class="admin-table-status ' + o.status + '">' + (o.status === 'pendiente' ? '⏳' : o.status === 'en-camino' ? '🚚' : '✅') + ' ' + o.status + '</div></div>';
+    }).join('');
+
+    var adminReservasHtml = reservas.map(function(r) {
+      return '<div class="admin-table-row" onclick="showReservaDetail(\'' + r.id + '\')">' + avatarHtml(r.nombre) + '<div class="admin-table-info"><div class="admin-table-name">' + r.nombre + '</div><div class="admin-table-detail">' + r.mesa + ' · ' + r.fecha + ' ' + r.hora + ' · ' + r.personas + ' pers.</div></div><div class="admin-table-status ' + r.status + '">' + (r.status === 'confirmada' ? '✅' : '⏳') + ' ' + r.status + '</div></div>';
+    }).join('');
+
+    var deliveryJobsHtml = orders.filter(function(o) { return o.status !== 'entregado'; }).map(function(o) {
+      return '<div class="delivery-job-card"><div class="delivery-job-header"><span class="delivery-job-id">#' + o.id + '</span><span class="delivery-job-status">' + (o.status === 'pendiente' ? 'Nuevo' : 'En curso') + '</span></div><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' + avatarHtml(o.cliente) + '<div style="flex:1;"><div class="delivery-job-client" style="font-weight:800;color:var(--ra-dark);">' + o.cliente + '</div><div style="font-size:11px;color:var(--ra-muted);">📞 ' + o.telefono + '</div></div></div><div class="delivery-job-address">📍 ' + o.direccion + '</div><div style="font-size:11px;color:var(--ra-muted);margin-top:4px;">' + o.items + '</div><div class="delivery-job-total">S/ ' + o.total + '</div><div class="delivery-action-row"><button class="delivery-action-btn accept" onclick="acceptJob(\'' + o.id + '\')">✅ Aceptar y ver</button><button class="delivery-action-btn navigate" onclick="openDeliveryMap(\'' + o.id + '\')">🗺️ Navegar</button></div><button class="whatsapp-inline" onclick="openWhatsApp(\'51997043273\', \'Hola, soy repartidor de Rincón Andino. Necesito comunicarme sobre el pedido #' + o.id + '.\')">🟢 WhatsApp delivery</button></div>';
+    }).join('');
+
+    var adminMenuHtml = menuItems.map(function(item, i) {
+      return '<div class="admin-menu-item"><div class="admin-menu-emoji">' + item.emoji + '</div><div class="admin-menu-info"><div class="admin-menu-name">' + item.name + '</div><div class="admin-menu-price">S/ ' + item.price + '</div></div><div class="admin-menu-toggle"><div class="toggle-wrap"><div class="toggle ' + (item.disponible ? 'on' : '') + '" onclick="toggleMenuItem(' + i + ')"><div class="toggle-knob"></div></div></div></div></div>';
+    }).join('');
+
+    document.getElementById('app').innerHTML =
+
+      // ---- LOGIN ----
+      '<div class="screen active" id="s-login"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:linear-gradient(145deg,var(--ra-primary) 0%,#8B3A0F 100%);"><div class="brand-logo-photo"><img class="brand-photo" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=500&q=80" alt="Rincon Andino"></div><div style="font-family:\'Playfair Display\',serif;font-size:26px;color:white;margin-bottom:4px;">Rincón Andino</div><div style="font-size:12px;color:rgba(255,255,255,0.75);margin-bottom:28px;letter-spacing:1px;">DELIVERY & RESERVAS</div><div style="background:white;border-radius:20px;padding:22px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.2);"><div style="font-size:14px;font-weight:800;color:var(--ra-dark);margin-bottom:14px;">¿Cómo ingresas hoy?</div><div class="role-selector"><div class="role-btn ' + (currentRole === 'cliente' ? 'selected' : '') + '" onclick="setRole(\'cliente\')"><span class="role-btn-icon">👤</span><span class="role-btn-label">Cliente</span></div><div class="role-btn ' + (currentRole === 'admin' ? 'selected' : '') + '" onclick="setRole(\'admin\')"><span class="role-btn-icon">⚙️</span><span class="role-btn-label">Admin</span></div><div class="role-btn ' + (currentRole === 'delivery' ? 'selected' : '') + '" onclick="setRole(\'delivery\')"><span class="role-btn-icon">🛵</span><span class="role-btn-label">Delivery</span></div></div><button class="btn-main" onclick="' + (currentRole === 'admin' ? "go('s-admin')" : currentRole === 'delivery' ? "go('s-delivery-role')" : "go('s-home')") + '">Ingresar →</button></div></div></div>' +
+
+      // ---- HOME ----
+      '<div class="screen" id="s-home"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-login\')">🚪</button><div class="brand-name">Rincón Andino</div><span class="role-badge">👤 Cliente</span></div></div><div class="hero"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;"><div style="width:38px;height:38px;background:var(--ra-accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;">🏔️</div><div><div style="font-size:15px;font-weight:800;color:white;">¡Hola, bienvenido!</div><div style="font-size:10px;color:rgba(255,255,255,0.75);">Cocina tradicional andina · Lima</div></div></div><div class="hero-title">¿Qué deseas hoy?</div><div class="hero-sub">Reserva tu mesa o pide a domicilio</div><div class="hero-actions"><button class="hero-btn hero-btn-primary" onclick="go(\'s-reserva-1\')"><span class="btn-icon">🍽️</span>Reservar Mesa</button><button class="hero-btn hero-btn-secondary" onclick="go(\'s-delivery\')"><span class="btn-icon">🛵</span>Pedir Delivery</button></div></div><div class="content"><div class="section-title">⭐ Lo más pedido</div><div class="section-sub">Platos estrella de la semana</div><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;">' +
+      menuItems.slice(0,3).map(function(m) {
+        return '<div style="min-width:128px;background:white;border-radius:12px;overflow:hidden;box-shadow:var(--ra-shadow);flex-shrink:0;"><div style="background:#FFF3E0;text-align:center;padding:14px;font-size:32px;">' + m.emoji + '</div><div style="padding:8px 10px;"><div style="font-size:12px;font-weight:800;color:var(--ra-dark);">' + m.name + '</div><div style="font-size:12px;color:var(--ra-primary);font-weight:800;">S/ ' + m.price + '</div></div></div>';
+      }).join('') +
+      '</div><div style="background:white;border-radius:12px;padding:13px;box-shadow:var(--ra-shadow);display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">📍</span><div><div style="font-size:12px;font-weight:800;color:var(--ra-dark);">Jr. Huancavelica 234, Lima</div><div style="font-size:11px;color:var(--ra-muted);">Lun–Dom 12:00–22:00</div></div><span style="font-size:16px;margin-left:auto;color:var(--ra-green);">●</span></div></div><div class="bottom-nav"><button class="nav-item active" onclick="go(\'s-home\')"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span><div class="nav-indicator"></div></button><button class="nav-item" onclick="go(\'s-reserva-1\')"><span class="nav-icon">📅</span><span class="nav-label">Reservar</span><div class="nav-indicator"></div></button><button class="nav-item" onclick="go(\'s-delivery\')"><span class="nav-icon">🛵</span><span class="nav-label">Delivery</span><div class="nav-indicator"></div></button></div></div>' +
+
+      // ---- RESERVA 1 ----
+      '<div class="screen" id="s-reserva-1"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-home\')">←</button><div class="brand-name">Nueva Reserva</div><div style="width:36px;"></div></div></div><div class="content"><div class="steps-bar"><div class="step-dot active">1</div><div class="step-line"></div><div class="step-dot">2</div><div class="step-line"></div><div class="step-dot">3</div></div><div class="section-title">Elige tu mesa</div><div class="section-sub">Selecciona la mesa, fecha y hora</div><div class="mesa-grid"><div class="mesa-card" onclick="selectMesa(this,\'M-01\',\'2\')"><div class="mesa-icon">🪑</div><div class="mesa-num">Mesa 01</div><div class="mesa-cap">2 pers.</div><div class="mesa-status libre">Libre</div></div><div class="mesa-card ocupada"><div class="mesa-icon">🪑</div><div class="mesa-num">Mesa 02</div><div class="mesa-cap">2 pers.</div><div class="mesa-status ocupada">Ocupada</div></div><div class="mesa-card" onclick="selectMesa(this,\'M-03\',\'4\')"><div class="mesa-icon">🪑</div><div class="mesa-num">Mesa 03</div><div class="mesa-cap">4 pers.</div><div class="mesa-status libre">Libre</div></div><div class="mesa-card" onclick="selectMesa(this,\'M-04\',\'4\')"><div class="mesa-icon">🪑</div><div class="mesa-num">Mesa 04</div><div class="mesa-cap">4 pers.</div><div class="mesa-status libre">Libre</div></div><div class="mesa-card ocupada"><div class="mesa-icon">🪑</div><div class="mesa-num">Mesa 05</div><div class="mesa-cap">6 pers.</div><div class="mesa-status ocupada">Ocupada</div></div><div class="mesa-card" onclick="selectMesa(this,\'M-06\',\'6\')"><div class="mesa-icon">🪑</div><div class="mesa-num">Mesa 06</div><div class="mesa-cap">6 pers.</div><div class="mesa-status libre">Libre</div></div></div><div class="form-group"><label class="form-label">📅 Fecha</label><input type="date" class="form-input" id="inp-fecha" min="' + today + '"></div><div class="form-group"><label class="form-label">🕐 Horario disponible</label><div class="chip-row" id="chips-hora"><div class="chip" onclick="pickHora(this,\'12:00\')">12:00</div><div class="chip" onclick="pickHora(this,\'13:00\')">13:00</div><div class="chip" onclick="pickHora(this,\'14:00\')">14:00</div><div class="chip" onclick="pickHora(this,\'15:00\')">15:00</div><div class="chip" onclick="pickHora(this,\'19:00\')">19:00</div><div class="chip" onclick="pickHora(this,\'20:00\')">20:00</div><div class="chip" onclick="pickHora(this,\'21:00\')">21:00</div></div></div><button class="btn-main" onclick="nextReserva1()">Continuar →</button></div></div>' +
+
+      // ---- RESERVA 2 ----
+      '<div class="screen" id="s-reserva-2"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-reserva-1\')">←</button><div class="brand-name">Tus datos</div><div style="width:36px;"></div></div></div><div class="content"><div class="steps-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">2</div><div class="step-line"></div><div class="step-dot">3</div></div><div class="section-title">¿A quién reservamos?</div><div class="section-sub">Completa tus datos de contacto</div><div class="form-group"><label class="form-label">👤 Nombre completo</label><input type="text" class="form-input" id="inp-nombre" placeholder="Ej: María García"></div><div class="form-group"><label class="form-label">📞 Teléfono</label><input type="tel" class="form-input" id="inp-tel" placeholder="+51 999 999 999"></div><div class="form-group"><label class="form-label">📧 Correo electrónico</label><input type="email" class="form-input" id="inp-email" placeholder="tu@correo.com"></div><div class="form-group"><label class="form-label">📝 Nota especial (opcional)</label><input type="text" class="form-input" id="inp-nota" placeholder="Ej: cumpleaños, aniversario..."></div><button class="btn-main" onclick="nextReserva2()">Revisar reserva →</button></div></div>' +
+
+      // ---- RESERVA 3 PAGO ----
+      '<div class="screen" id="s-reserva-3"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-reserva-2\')">←</button><div class="brand-name">Confirmar Reserva</div><div style="width:36px;"></div></div></div><div class="content"><div class="steps-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">3</div></div><div class="confirm-card"><div class="confirm-icon">🗓️</div><div class="confirm-title">Resumen de tu reserva</div><div class="confirm-sub">Verifica que todo esté correcto</div><div class="confirm-row"><span class="confirm-label">Mesa</span><span class="confirm-value" id="cf-mesa">—</span></div><div class="confirm-row"><span class="confirm-label">Capacidad</span><span class="confirm-value" id="cf-cap">—</span></div><div class="confirm-row"><span class="confirm-label">Fecha</span><span class="confirm-value" id="cf-fecha">—</span></div><div class="confirm-row"><span class="confirm-label">Hora</span><span class="confirm-value" id="cf-hora">—</span></div><div class="confirm-row"><span class="confirm-label">Nombre</span><span class="confirm-value" id="cf-nombre">—</span></div><div class="confirm-row"><span class="confirm-label">Teléfono</span><span class="confirm-value" id="cf-tel">—</span></div></div><div class="pago-card"><div class="pago-title">💳 Anticipo de Reserva</div><div id="reserva-pago-opts"><div class="pago-opcion" id="pago-opcion-1" onclick="selectPago(1)"><span class="pago-opcion-icon">📱</span><div class="pago-opcion-info"><div class="pago-opcion-nombre">Yape / Plin</div><div class="pago-opcion-desc">Pago instantáneo con tu celular</div></div></div><div class="pago-opcion" id="pago-opcion-2" onclick="selectPago(2)"><span class="pago-opcion-icon">💳</span><div class="pago-opcion-info"><div class="pago-opcion-nombre">Tarjeta Visa / Mastercard</div><div class="pago-opcion-desc">Pago seguro online</div></div></div></div><div class="pago-total"><div class="pago-total-label">Anticipo para confirmar</div><div class="pago-total-amount">S/ 30.00</div><div class="pago-nota">Se descuenta del total en el restaurante</div></div></div><button class="btn-main" onclick="confirmarReserva()">✅ Confirmar y Pagar S/ 30</button><button class="btn-outline" onclick="go(\'s-reserva-2\')">Editar datos</button></div></div>' +
+
+      // ---- EXITO RESERVA ----
+      '<div class="screen" id="s-exito"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:white;"><div style="font-size:68px;margin-bottom:14px;">🎉</div><div style="font-family:\'Playfair Display\',serif;font-size:24px;color:var(--ra-dark);margin-bottom:6px;">¡Reserva Confirmada!</div><div style="font-size:13px;color:var(--ra-muted);margin-bottom:16px;">Tu pago de S/ 30 fue procesado correctamente.</div><div style="background:var(--ra-cream);border-radius:14px;padding:16px 22px;margin-bottom:14px;width:100%;box-shadow:var(--ra-shadow);"><div style="font-size:11px;color:var(--ra-muted);margin-bottom:4px;">Código de reserva</div><div style="font-size:26px;font-weight:900;color:var(--ra-primary);letter-spacing:4px;" id="codigo-reserva">#RA001</div></div><div style="background:#E8F5E9;border-radius:10px;padding:11px;margin-bottom:14px;width:100%;"><div style="font-size:12px;color:var(--ra-green);font-weight:800;">✅ Anticipo recibido · Mesa reservada</div><div style="font-size:11px;color:var(--ra-muted);">Te enviaremos confirmación por WhatsApp</div></div><div style="background:white;border-radius:12px;padding:14px;width:100%;box-shadow:var(--ra-shadow);margin-bottom:16px;text-align:left;"><div style="font-size:12px;font-weight:800;color:var(--ra-dark);margin-bottom:8px;">📋 Recuerda:</div><div style="font-size:11px;color:var(--ra-muted);line-height:1.8;">• Llega 10 min antes de tu reserva<br>• Trae tu código de reserva<br>• La mesa se mantiene 15 min</div></div><button class="btn-main" onclick="go(\'s-home\')">🏠 Volver al inicio</button></div></div>' +
+
+      // ---- DELIVERY MENU ----
+      '<div class="screen" id="s-delivery"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-home\')">←</button><div class="brand-name">Pedir a Domicilio</div><div style="width:36px;"></div></div></div><div class="content" style="padding-bottom:80px;"><div class="section-title">🍽️ Nuestro Menú</div><div class="section-sub">Entrega en 35–50 min · Lima Centro</div>' + menuHtml + cartHtml + '</div></div>' +
+
+      // ---- DELIVERY CHECKOUT (datos) ----
+      '<div class="screen" id="s-delivery-checkout"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-delivery\')">←</button><div class="brand-name">Datos de Entrega</div><div style="width:36px;"></div></div></div><div class="content"><div class="steps-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">2</div><div class="step-line"></div><div class="step-dot">3</div><div class="step-line"></div><div class="step-dot">4</div></div><div class="section-title">¿Dónde entregamos?</div><div class="section-sub">Ingresa tu dirección de entrega</div><div class="form-group"><label class="form-label">👤 Nombre completo</label><input type="text" class="form-input" id="del-nombre" placeholder="Tu nombre completo"></div><div class="form-group"><label class="form-label">📞 Teléfono de contacto</label><input type="tel" class="form-input" id="del-telefono" placeholder="+51 999 999 999"></div><div class="form-group"><label class="form-label">📍 Dirección de entrega</label><input type="text" class="form-input" id="del-direccion" placeholder="Av. Principal 123, Lima"></div><div class="form-group"><label class="form-label">🏠 Referencia (opcional)</label><input type="text" class="form-input" id="del-referencia" placeholder="Cerca al parque, portón azul..."></div><div class="confirm-card" style="margin-top:16px;"><div style="font-size:14px;font-weight:800;color:var(--ra-dark);margin-bottom:10px;">🛒 Tu pedido</div><div id="checkout-items"></div><div class="confirm-row"><span class="confirm-label">Total</span><span class="confirm-value" style="color:var(--ra-primary);" id="checkout-total">S/ 0</span></div></div><button class="btn-main" onclick="confirmDelivery()">Elegir pago →</button></div></div>' +
+
+      // ---- DELIVERY PAGO ----
+      '<div class="screen" id="s-delivery-pago"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-delivery-checkout\')">←</button><div class="brand-name">Método de Pago</div><div style="width:36px;"></div></div></div><div class="content"><div class="steps-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">3</div><div class="step-line"></div><div class="step-dot">4</div></div><div class="section-title">¿Cómo vas a pagar?</div><div class="section-sub">Elige tu método de pago preferido</div><div class="pago-card"><div id="delivery-pago-opts"><div class="pago-opcion" id="dpago-opcion-1" onclick="selectDeliveryPago(1)"><span class="pago-opcion-icon">📱</span><div class="pago-opcion-info"><div class="pago-opcion-nombre">Yape / Plin</div><div class="pago-opcion-desc">Paga al instante con tu app</div></div></div><div class="pago-opcion" id="dpago-opcion-2" onclick="selectDeliveryPago(2)"><span class="pago-opcion-icon">💳</span><div class="pago-opcion-info"><div class="pago-opcion-nombre">Tarjeta Visa / Mastercard</div><div class="pago-opcion-desc">Pago online seguro</div></div></div><div class="pago-opcion" id="dpago-opcion-3" onclick="selectDeliveryPago(3)"><span class="pago-opcion-icon">💵</span><div class="pago-opcion-info"><div class="pago-opcion-nombre">Efectivo</div><div class="pago-opcion-desc">Paga al repartidor en tu puerta</div></div></div></div><div style="background:var(--ra-cream);border-radius:var(--ra-radius-sm);padding:14px;margin-top:14px;"><div class="detail-row"><span class="detail-key">Subtotal</span><span class="detail-val" id="dpago-subtotal">S/ 0</span></div><div class="detail-row"><span class="detail-key">🛵 Envío</span><span class="detail-val" id="dpago-envio">S/ 5</span></div><div class="detail-row" style="border-bottom:none;"><span class="detail-key" style="font-weight:800;color:var(--ra-dark);">Total</span><span class="detail-val" style="color:var(--ra-primary);font-size:16px;" id="dpago-total">S/ 0</span></div></div></div><button class="btn-main" onclick="confirmDeliveryPago()">Revisar pedido →</button></div></div>' +
+
+      // ---- DELIVERY CONFIRM ----
+      '<div class="screen" id="s-delivery-confirm"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-delivery-pago\')">←</button><div class="brand-name">Confirmar Pedido</div><div style="width:36px;"></div></div></div><div class="content"><div class="steps-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">4</div></div><div class="confirm-card"><div class="confirm-icon">📋</div><div class="confirm-title">Revisa tu pedido</div><div class="confirm-sub">Confirma que todo esté correcto</div><div style="background:var(--ra-cream);border-radius:10px;padding:12px;margin-bottom:12px;"><div style="font-size:12px;font-weight:800;color:var(--ra-dark);margin-bottom:8px;">📍 Entrega a:</div><div style="font-size:12px;color:var(--ra-muted);font-weight:600;" id="del-nombre-display"></div><div style="font-size:12px;color:var(--ra-muted);" id="del-telefono-display"></div><div style="font-size:12px;color:var(--ra-muted);" id="del-direccion-display"></div></div><div style="font-size:12px;font-weight:800;color:var(--ra-dark);margin-bottom:8px;">💳 Pago: <span id="confirm-pago-method" style="color:var(--ra-primary);">—</span></div><div id="confirm-items"></div><div class="confirm-row" style="border-top:2px dashed #E0C9B4;margin-top:4px;padding-top:10px;"><span class="confirm-label" style="font-weight:800;color:var(--ra-dark);">Total a pagar</span><span class="confirm-value" style="color:var(--ra-primary);font-size:16px;" id="confirm-total">S/ 0</span></div></div><button class="btn-main" onclick="placeOrder()">✅ ¡Realizar Pedido!</button><button class="btn-outline" onclick="go(\'s-delivery-pago\')">← Cambiar pago</button></div></div>' +
+
+      // ---- DELIVERY TRACKING ----
+      '<div class="screen" id="s-delivery-tracking"><div class="header"><div class="header-top"><button class="back-btn" onclick="go(\'s-home\')">✕</button><div class="brand-name">Seguimiento</div><div style="width:36px;"></div></div></div><div class="content"></div></div>' +
+
+      // ---- ADMIN DASHBOARD ----
+      '<div class="screen" id="s-admin"><div class="header" style="background:linear-gradient(135deg,#4E342E 0%,#2C1A0E 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-login\')">🚪</button><div class="brand-name">Panel Admin</div><span class="role-badge" style="background:var(--ra-accent);color:var(--ra-dark);">⚙️ Admin</span></div></div><div class="tab-bar"><button class="tab-btn active" id="atabbtn-dashboard" onclick="adminTab(\'dashboard\')">📊 Dashboard</button><button class="tab-btn" id="atabbtn-pedidos" onclick="adminTab(\'pedidos\')">🛵 Pedidos<span class="notif-badge">2</span></button><button class="tab-btn" id="atabbtn-reservas" onclick="adminTab(\'reservas\')">📅 Reservas</button></div><div class="admin-current-label" id="admin-current-label">📊 Estás viendo: Dashboard general</div><div class="content"><div class="admin-tab-panel" id="atab-dashboard"><div class="admin-dashboard-grid"><div class="admin-stat-card"><div class="admin-stat-icon ventas">💰</div><div class="admin-stat-info"><div class="admin-stat-label">Ventas hoy</div><div class="admin-stat-value">S/ 1,240</div></div></div><div class="admin-stat-card"><div class="admin-stat-icon pedidos">🛵</div><div class="admin-stat-info"><div class="admin-stat-label">Pedidos</div><div class="admin-stat-value">' + orders.length + '</div></div></div><div class="admin-stat-card"><div class="admin-stat-icon reservas">📅</div><div class="admin-stat-info"><div class="admin-stat-label">Reservas</div><div class="admin-stat-value">' + reservas.length + '</div></div></div><div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FCE4EC;">⭐</div><div class="admin-stat-info"><div class="admin-stat-label">Calificación</div><div class="admin-stat-value">4.8</div></div></div></div><div class="admin-section-card"><div class="admin-panel-title-row"><div class="admin-panel-title">📈 Ventas por día</div><span class="admin-panel-pill">Resumen semanal</span></div><div class="chart-bar-row"><span class="chart-bar-label">Lunes</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:60%"></div></div><span class="chart-bar-val">S/740</span></div><div class="chart-bar-row"><span class="chart-bar-label">Martes</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:80%"></div></div><span class="chart-bar-val">S/980</span></div><div class="chart-bar-row"><span class="chart-bar-label">Miércoles</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:75%"></div></div><span class="chart-bar-val">S/920</span></div><div class="chart-bar-row"><span class="chart-bar-label">Jueves</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:100%"></div></div><span class="chart-bar-val">S/1,240</span></div></div><div style="display:flex;gap:8px;"><button class="btn-main" style="background:#4E342E;" onclick="adminMenuTab()">🍽️ Gestionar Menú</button><button class="btn-main" style="background:#D65A31;margin-left:0;" onclick="adminReportesTab()">📈 Reportes</button></div></div><div class="admin-tab-panel" id="atab-pedidos" style="display:none;"><div class="admin-section-card"><div class="admin-panel-title-row"><div class="admin-panel-title">🛵 Pedidos registrados</div><span class="admin-panel-pill">' + orders.length + ' pedidos</span></div><div class="section-sub" style="margin-bottom:10px;">Toca un pedido para revisar cliente, dirección, productos y estado.</div><div class="admin-table">' + (adminOrdersHtml || '<div class="admin-empty-note">No hay pedidos registrados por ahora.</div>') + '</div></div></div><div class="admin-tab-panel" id="atab-reservas" style="display:none;"><div class="admin-section-card"><div class="admin-panel-title-row"><div class="admin-panel-title">📅 Reservas registradas</div><span class="admin-panel-pill">' + reservas.length + ' reservas</span></div><div class="section-sub" style="margin-bottom:10px;">Toca una reserva para revisar mesa, fecha, hora, cliente y pago.</div><div class="admin-table">' + (adminReservasHtml || '<div class="admin-empty-note">No hay reservas registradas por ahora.</div>') + '</div><button class="btn-main" style="background:#4E342E;margin-top:12px;" onclick="go(\'s-admin-nueva-reserva\')">➕ Nueva Reserva Manual</button></div></div></div></div>' +
+
+      // ---- ADMIN ORDER DETAIL ----
+      '<div class="screen" id="s-admin-order-detail"><div class="header" style="background:linear-gradient(135deg,#4E342E 0%,#2C1A0E 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-admin\')">←</button><div class="brand-name">Detalle Pedido</div><div style="width:36px;"></div></div></div><div class="content" id="order-detail-content"><div style="text-align:center;padding:40px;color:var(--ra-muted);">Cargando...</div></div></div>' +
+
+      // ---- ADMIN RESERVA DETAIL ----
+      '<div class="screen" id="s-admin-reserva-detail"><div class="header" style="background:linear-gradient(135deg,#4E342E 0%,#2C1A0E 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-admin\')">←</button><div class="brand-name">Detalle Reserva</div><div style="width:36px;"></div></div></div><div class="content" id="reserva-detail-content"><div style="text-align:center;padding:40px;color:var(--ra-muted);">Cargando...</div></div></div>' +
+
+      // ---- ADMIN MENU ----
+      '<div class="screen" id="s-admin-menu"><div class="header" style="background:linear-gradient(135deg,#4E342E 0%,#2C1A0E 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-admin\')">←</button><div class="brand-name">Gestionar Menú</div><div style="width:36px;"></div></div></div><div class="content"><div class="section-title">🍽️ Platos del Menú</div><div class="section-sub">Activa o desactiva disponibilidad</div>' + adminMenuHtml + '<button class="btn-main" style="background:#4E342E;margin-top:8px;" onclick="alert(\'Función próximamente: agregar nuevo plato\')">➕ Agregar Plato</button><button class="btn-outline" onclick="go(\'s-admin\')">← Volver al dashboard</button></div></div>' +
+
+      // ---- ADMIN REPORTES ----
+      '<div class="screen" id="s-admin-reportes"><div class="header" style="background:linear-gradient(135deg,#4E342E 0%,#2C1A0E 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-admin\')">←</button><div class="brand-name">Reportes</div><div style="width:36px;"></div></div></div><div class="content"><div class="section-title">📊 Resumen del Mes</div><div class="section-sub">Mayo 2026</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;"><div class="admin-stat-card"><div class="admin-stat-icon ventas">💰</div><div class="admin-stat-info"><div class="admin-stat-label">Ingresos</div><div class="admin-stat-value">S/ 18,450</div></div></div><div class="admin-stat-card"><div class="admin-stat-icon pedidos">🛵</div><div class="admin-stat-info"><div class="admin-stat-label">Pedidos</div><div class="admin-stat-value">243</div></div></div><div class="admin-stat-card"><div class="admin-stat-icon reservas">🪑</div><div class="admin-stat-info"><div class="admin-stat-label">Reservas</div><div class="admin-stat-value">67</div></div></div><div class="admin-stat-card"><div class="admin-stat-icon" style="background:#FCE4EC;">👥</div><div class="admin-stat-info"><div class="admin-stat-label">Clientes</div><div class="admin-stat-value">189</div></div></div></div><div style="background:white;border-radius:var(--ra-radius);padding:16px;box-shadow:var(--ra-shadow);margin-bottom:12px;"><div style="font-size:13px;font-weight:800;color:var(--ra-dark);margin-bottom:12px;">🏆 Platos más vendidos</div><div class="chart-bar-row"><span class="chart-bar-label">Lomo Saltado</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:100%"></div></div><span class="chart-bar-val">98 uds</span></div><div class="chart-bar-row"><span class="chart-bar-label">Ceviche</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:72%"></div></div><span class="chart-bar-val">70 uds</span></div><div class="chart-bar-row"><span class="chart-bar-label">Pachamanca</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:50%"></div></div><span class="chart-bar-val">49 uds</span></div><div class="chart-bar-row"><span class="chart-bar-label">Quinua</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:30%"></div></div><span class="chart-bar-val">26 uds</span></div></div><div style="background:white;border-radius:var(--ra-radius);padding:16px;box-shadow:var(--ra-shadow);margin-bottom:12px;"><div style="font-size:13px;font-weight:800;color:var(--ra-dark);margin-bottom:10px;">💳 Métodos de pago</div><div class="chart-bar-row"><span class="chart-bar-label">Yape/Plin</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:65%;background:#52B788;"></div></div><span class="chart-bar-val">65%</span></div><div class="chart-bar-row"><span class="chart-bar-label">Tarjeta</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:25%;background:#D65A31;"></div></div><span class="chart-bar-val">25%</span></div><div class="chart-bar-row"><span class="chart-bar-label">Efectivo</span><div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:10%;background:#8D6E63;"></div></div><span class="chart-bar-val">10%</span></div></div><button class="btn-outline" onclick="go(\'s-admin\')">← Volver</button></div></div>' +
+
+      // ---- ADMIN NUEVA RESERVA MANUAL ----
+      '<div class="screen" id="s-admin-nueva-reserva"><div class="header" style="background:linear-gradient(135deg,#4E342E 0%,#2C1A0E 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-admin\')">←</button><div class="brand-name">Nueva Reserva</div><div style="width:36px;"></div></div></div><div class="content"><div class="section-title">➕ Reserva Manual</div><div class="section-sub">Registra una reserva telefónica</div><div class="form-group"><label class="form-label">👤 Nombre del cliente</label><input type="text" class="form-input" id="adm-res-nombre" placeholder="Nombre completo"></div><div class="form-group"><label class="form-label">📞 Teléfono</label><input type="tel" class="form-input" id="adm-res-tel" placeholder="+51 999 999 999"></div><div class="form-group"><label class="form-label">🪑 Mesa</label><select class="form-input" id="adm-res-mesa"><option value="">Seleccionar...</option><option value="M-01">Mesa 01 (2 pers.)</option><option value="M-03">Mesa 03 (4 pers.)</option><option value="M-04">Mesa 04 (4 pers.)</option><option value="M-06">Mesa 06 (6 pers.)</option></select></div><div class="form-group"><label class="form-label">📅 Fecha</label><input type="date" class="form-input" id="adm-res-fecha" min="' + today + '"></div><div class="form-group"><label class="form-label">🕐 Hora</label><div class="chip-row" id="chips-hora-admin"><div class="chip" onclick="document.getElementById(\'adm-res-hora\').value=\'12:00\';this.classList.toggle(\'selected\');">12:00</div><div class="chip" onclick="document.getElementById(\'adm-res-hora\').value=\'13:00\';this.classList.toggle(\'selected\');">13:00</div><div class="chip" onclick="document.getElementById(\'adm-res-hora\').value=\'19:00\';this.classList.toggle(\'selected\');">19:00</div><div class="chip" onclick="document.getElementById(\'adm-res-hora\').value=\'20:00\';this.classList.toggle(\'selected\');">20:00</div></div><input type="hidden" id="adm-res-hora"></div><button class="btn-main" style="background:#4E342E;" onclick="guardarReservaAdmin()">💾 Guardar Reserva</button><button class="btn-outline" onclick="go(\'s-admin\')">Cancelar</button></div></div>' +
+
+      // ---- DELIVERY ROLE ----
+      '<div class="screen" id="s-delivery-role"><div class="header" style="background:linear-gradient(135deg,#D65A31 0%,#8F2F12 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-login\')">🚪</button><div class="brand-name">Panel Repartidor</div><span class="role-badge" style="background:white;color:#D65A31;">🛵 Repartidor</span></div></div><div class="content"><div style="background:white;border-radius:var(--ra-radius);padding:14px;margin-bottom:14px;box-shadow:var(--ra-shadow);"><div style="display:flex;align-items:center;gap:11px;"><div style="width:46px;height:46px;border-radius:50%;overflow:hidden;box-shadow:var(--ra-shadow);"><img class="avatar-photo" src="https://randomuser.me/api/portraits/men/71.jpg" alt="Repartidor Carlos Mendoza"></div><div style="flex:1;"><div style="font-size:15px;font-weight:800;color:var(--ra-dark);">Carlos Mendoza</div><div style="font-size:11px;color:var(--ra-muted);">Repartidor · ⭐ 4.9</div></div><div style="text-align:right;"><div style="font-size:17px;font-weight:900;color:var(--ra-green);">S/ 45</div><div style="font-size:10px;color:var(--ra-muted);">Hoy</div></div></div><div style="display:flex;gap:8px;margin-top:12px;"><div style="flex:1;background:#E8F5E9;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:18px;font-weight:900;color:var(--ra-green);">7</div><div style="font-size:10px;color:var(--ra-muted);font-weight:700;">Entregas</div></div><div style="flex:1;background:#FFF1E8;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:18px;font-weight:900;color:#D65A31;">4.9</div><div style="font-size:10px;color:var(--ra-muted);font-weight:700;">Rating</div></div><div style="flex:1;background:#FFF3E0;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:18px;font-weight:900;color:var(--ra-primary);">12</div><div style="font-size:10px;color:var(--ra-muted);font-weight:700;">Km hoy</div></div></div></div><div class="section-title">📦 Pedidos disponibles</div><div class="section-sub">Toca "Aceptar y ver" para gestionar</div>' + (deliveryJobsHtml || '<div style="text-align:center;padding:30px;color:var(--ra-muted);font-weight:700;">No hay pedidos disponibles</div>') + '<button class="btn-outline" style="border-color:#D65A31;color:#D65A31;margin-top:12px;" onclick="go(\'s-delivery-historial\')">📋 Ver historial</button><button class="btn-outline" style="margin-top:8px;" onclick="go(\'s-login\')">🚪 Cerrar sesión</button></div></div>' +
+
+      // ---- DELIVERY JOB DETAIL ----
+      '<div class="screen" id="s-delivery-job"><div class="header" style="background:linear-gradient(135deg,#D65A31 0%,#8F2F12 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-delivery-role\')">←</button><div class="brand-name">Gestionar Entrega</div><div style="width:36px;"></div></div></div><div class="content" id="delivery-job-content"><div style="text-align:center;padding:40px;color:var(--ra-muted);">Selecciona un pedido primero</div></div></div>' +
+
+      // ---- DELIVERY HISTORIAL ----
+      '<div class="screen" id="s-delivery-historial"><div class="header" style="background:linear-gradient(135deg,#D65A31 0%,#8F2F12 100%);"><div class="header-top"><button class="back-btn" onclick="go(\'s-delivery-role\')">←</button><div class="brand-name">Historial</div><div style="width:36px;"></div></div></div><div class="content"><div class="section-title">📋 Historial de entregas</div><div class="section-sub">Tus últimas 7 entregas</div>' +
+      [
+        { id: 'DEL003', cliente: 'Ana Torres', total: 45, hora: '12:30', ganancia: 9 },
+        { id: 'DEL00A', cliente: 'Pedro Salas', total: 76, hora: '11:15', ganancia: 15 },
+        { id: 'DEL00B', cliente: 'Luz Mamani', total: 32, hora: '10:05', ganancia: 6 },
+        { id: 'DEL00C', cliente: 'Rosa Chávez', total: 90, hora: '09:40', ganancia: 18 }
+      ].map(function(h) {
+        return '<div class="admin-table-row">' + avatarHtml(h.cliente, 'sm') + '<div class="admin-table-info"><div class="admin-table-name">#' + h.id + ' · ' + h.cliente + '</div><div class="admin-table-detail">Hoy ' + h.hora + ' · Total S/ ' + h.total + '</div></div><div style="text-align:right;"><div style="font-size:13px;font-weight:900;color:var(--ra-green);">+S/ ' + h.ganancia + '</div></div></div>';
+      }).join('') +
+      '<div style="background:white;border-radius:var(--ra-radius);padding:16px;margin-top:12px;box-shadow:var(--ra-shadow);"><div style="font-size:13px;font-weight:800;color:var(--ra-dark);margin-bottom:10px;">💰 Resumen del día</div><div class="detail-row"><span class="detail-key">Total entregas</span><span class="detail-val">7</span></div><div class="detail-row"><span class="detail-key">Km recorridos</span><span class="detail-val">12.4 km</span></div><div class="detail-row"><span class="detail-key">Ganancias totales</span><span class="detail-val" style="color:var(--ra-green)">S/ 45</span></div></div><button class="btn-outline" style="border-color:#D65A31;color:#D65A31;margin-top:12px;" onclick="go(\'s-delivery-role\')">← Volver</button></div></div>';
+
+    // Inicializar tabs admin
+    document.getElementById('atab-pedidos').style.display = 'none';
+    document.getElementById('atab-reservas').style.display = 'none';
+
+    enhanceInterface();
+    renderTracking();
+  }
+
+  // Guardar reserva admin
+  function guardarReservaAdmin() {
+    var n = document.getElementById('adm-res-nombre') ? document.getElementById('adm-res-nombre').value.trim() : '';
+    var t = document.getElementById('adm-res-tel') ? document.getElementById('adm-res-tel').value.trim() : '';
+    var m = document.getElementById('adm-res-mesa') ? document.getElementById('adm-res-mesa').value : '';
+    var f = document.getElementById('adm-res-fecha') ? document.getElementById('adm-res-fecha').value : '';
+    var h = document.getElementById('adm-res-hora') ? document.getElementById('adm-res-hora').value : '';
+    var missing = [];
+    if (!n) missing.push('Nombre');
+    if (!t) missing.push('Teléfono');
+    if (!m) missing.push('Mesa');
+    if (!f) missing.push('Fecha');
+    if (!h) missing.push('Hora');
+    if (missing.length > 0) {
+      showToast('Campos requeridos', 'Completa todos los campos:', missing);
+      return;
+    }
+    var d = new Date(f + 'T12:00:00');
+    var ds = d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    var code = 'RA' + Math.floor(Math.random() * 900 + 100);
+    reservas.push({ id: code, mesa: m, nombre: n, fecha: ds, hora: h, personas: 2, status: 'confirmada', telefono: t, pago: 'Efectivo' });
+    showToast('✅ Reserva creada', 'Reserva #' + code + ' guardada exitosamente.', []);
+    go('s-admin');
+    setTimeout(function() { render(); go('s-admin'); adminTab('reservas'); }, 100);
+  }
+
+  // Iniciar
+  render();
+</script>
+</body>
+</html>
